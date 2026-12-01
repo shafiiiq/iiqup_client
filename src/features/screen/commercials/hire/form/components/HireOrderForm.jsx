@@ -682,6 +682,19 @@ function HireOrderForm({ edit, amendment, editAmendment, duplicate }) {
             width: 'fit-content',
             ...SHARED_BTN,
           }] : []),
+          ...(hireOrderForm.isDraftMode ? [{
+            text: 'Save as Draft',
+            onClick: hireOrderForm.saveHireOrderDraft,
+            colorScheme: 'info-800',
+            width: 'fit-content',
+            ...SHARED_BTN,
+          }, {
+            text: 'Discard Draft',
+            onClick: hireOrderForm.discardHireOrderDraft,
+            colorScheme: 'error-800',
+            width: 'fit-content',
+            ...SHARED_BTN,
+          }] : []),
           {
             text: 'Undo',
             onClick: undo,

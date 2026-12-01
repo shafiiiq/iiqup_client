@@ -13,6 +13,7 @@ import Controls from '@/shared/components/widgets/controls/Controls';
 import Tabs from '@/shared/components/widgets/tabs/Tabs';
 import HireOrderStats from './fragments/HireOrderStats';
 import SignAllModals from '@/features/core/messaging/signature/components/SignAllModals';
+import useMyDocumentDraft from '@/features/core/document/draft/hooks/useMyDocumentDraft';
 
 function HireOrderList() {
   const {
@@ -60,6 +61,8 @@ function HireOrderList() {
     signAll,
   } = useHireOrderList();
 
+  const { draft } = useMyDocumentDraft('/order/hire/draft');
+
   const vendorOptions = buildVendorOptions(hireOrders);
   const filterGroups = buildFilterGroups({ filters, vendorOptions });
   const columns = buildHireOrderTableColumns({
@@ -93,7 +96,7 @@ function HireOrderList() {
               margin="0 20px 20px auto"
               buttons={[
                 { ...SHARED_BTN, text: 'Color Hint', onClick: () => setShowLegendModal(true), colorScheme: 'info-800' },
-                { ...SHARED_BTN, text: 'Create Hire Order', onClick: handleAddHireOrder, colorScheme: 'success-800' },
+                { ...SHARED_BTN, text: draft ? 'Continue Draft' : 'Create Hire Order', onClick: handleAddHireOrder, colorScheme: draft ? 'warning-800' : 'success-800' },
                 { ...SHARED_BTN, text: 'Print', onClick: handlePrint, colorScheme: 'success-800' },
                 ...(signAll.pendingCount > 0
                   ? [{ ...SHARED_BTN, text: `Sign All (${signAll.pendingCount})`, onClick: signAll.requestSignAll, colorScheme: 'warning-800', disabled: signAll.isSigningAll }]

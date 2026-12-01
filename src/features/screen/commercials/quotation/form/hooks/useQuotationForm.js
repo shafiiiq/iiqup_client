@@ -1,8 +1,9 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useHeaderTitle } from '@/shared/context/TitleContext';
 import { useQuotationHeaderMerge } from './useQuotationHeaderMerge';
 import { resetHeaderSpans } from '../helper/quotation.header.merge.helper';
+import { useDocumentDraft } from '@/features/core/document/draft/hooks/useDocumentDraft';
 import { stripHtml } from '@/shared/components/widgets/input/richText';
 import {
   fetchLatestQuotationRef,
@@ -56,6 +57,7 @@ export const useQuotationForm = ({ edit, amendment, amendmentUpdate, editAmendme
   const isAmendmentMode = !!(amendment && quotationRef);
   const isEditAmendmentMode = !!(editAmendment && quotationRef);
   const isDuplicateMode = !!(duplicate && quotationRef);
+  const isDraftMode = !isEditMode && !isAmendmentMode;
 
   const [quotationData, setQuotationData] = useState(DEFAULT_QUOTATION_DATA);
   const [columns, setColumns] = useState(DEFAULT_COLUMNS);
@@ -177,6 +179,20 @@ export const useQuotationForm = ({ edit, amendment, amendmentUpdate, editAmendme
   const canUndo = historyPast.current.length > 0;
   const canRedo = historyFuture.current.length > 0;
 
+  const draftSnapshot = useMemo(captureFormSnapshot, [
+    quotationData,
+    columns,
+    paymentTerms,
+    termKeys,
+    customFields,
+    showTotalRow,
+    manualTotal,
+    showDiscountInTotal,
+    termTemplate,
+    ceoMode,
+  ]);
+  const draft = useDocumentDraft({ basePath: '/quotation/draft', isActive: isDraftMode, snapshot: draftSnapshot });
+
   useEffect(() => {
     const periods = derivePeriodsFromColumns(columns);
     setQuotationData((prev) => {
@@ -209,12 +225,9 @@ export const useQuotationForm = ({ edit, amendment, amendmentUpdate, editAmendme
   }, [quotationCounter, saveStatus, quotationData.quotationRef, isAmendmentMode, isEditMode, setHeaderTitle, setHeaderSubtitle]);
 
   useEffect(() => {
-    if (isDuplicateMode) {
-      fetchLatestHireOrderNumber();
-      loadSourceQuotation(quotationRef, true);
-    } else if (isAmendmentMode && quotationRef) fetchHireOrderForAmendmentEdit();
-    else if ((isEditMode || isAmendmentMode) && quotationRef) fetchHireOrderForEdit();
-    else fetchLatestHireOrderNumber();
+    if (isAmendmentMode && quotationRef) fetchHireOrderForAmendmentEdit();
+    else if (isEditMode && quotationRef) fetchHireOrderForEdit();
+    else initializeNewQuotation();
 
     fetchCompanies();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -231,6 +244,23 @@ export const useQuotationForm = ({ edit, amendment, amendmentUpdate, editAmendme
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  const initializeNewQuotation = async () => {
+    try {
+      const reservation = await draft.reserve();
+      setQuotationCounter(reservation.counter);
+      if (reservation.payload) {
+        applyFormSnapshot(reservation.payload);
+        return;
+      }
+      setQuotationData((prev) => ({ ...prev, quotationRef: reservation.reference }));
+      if (isDuplicateMode) await loadSourceQuotation(quotationRef, true);
+    } catch (error) {
+      console.error('[Quotation] initializeNewQuotation error:', error);
+      await fetchLatestHireOrderNumber();
+      if (isDuplicateMode) await loadSourceQuotation(quotationRef, true);
+    }
+  };
 
   const fetchLatestHireOrderNumber = async () => {
     try {
@@ -896,6 +926,8 @@ export const useQuotationForm = ({ edit, amendment, amendmentUpdate, editAmendme
         }
       }
 
+      if (isDraftMode) draft.markFinished();
+
       const amendmentMessage = sendForApproval ? 'Amendment saved and sent for approval!' : 'Amendment saved successfully!';
       const msg = isAmendmentMode ? amendmentMessage : isEditMode ? 'Quotation updated successfully!' : 'Quotation saved successfully!';
       setSaveStatus(msg);
@@ -918,6 +950,18 @@ export const useQuotationForm = ({ edit, amendment, amendmentUpdate, editAmendme
   };
 
   const saveQuotationData = () => persistQuotation(false);
+
+  const saveQuotationDraft = async () => {
+    const isSaved = await draft.saveNow();
+    setSaveStatus(isSaved ? 'Draft saved' : 'Error: Draft could not be saved');
+    setTimeout(() => setSaveStatus(''), 2500);
+  };
+
+  const discardQuotationDraft = async () => {
+    if (!window.confirm('Discard this draft and release its reference number?')) return;
+    await draft.discard();
+    navigate(-1);
+  };
   const saveQuotationAndSend = () => persistQuotation(true);
 
   return {
@@ -1032,6 +1076,9 @@ export const useQuotationForm = ({ edit, amendment, amendmentUpdate, editAmendme
     handleDiscountButtonMouseLeave,
     saveQuotationData,
     saveQuotationAndSend,
+    isDraftMode,
+    saveQuotationDraft,
+    discardQuotationDraft,
   };
 };
 

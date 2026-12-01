@@ -10,6 +10,7 @@ import { buildQuotationTableColumns } from '../helper/quotation.list.column.help
 import QuotationStats from './fragments/QuotationStats';
 import LoadMoreSentinel from './fragments/LoadMoreSentinel';
 import SignAllModals from '@/features/core/messaging/signature/components/SignAllModals';
+import useMyDocumentDraft from '@/features/core/document/draft/hooks/useMyDocumentDraft';
 import './QuotationList.css';
 
 function QuotationList() {
@@ -43,6 +44,8 @@ function QuotationList() {
     signAll,
   } = useQuotationList();
 
+  const { draft } = useMyDocumentDraft('/quotation/draft');
+
   const columns = buildQuotationTableColumns({ handleViewQuotation, handleDeleteClick, handleAmendment, handleDuplicate, handleEdit, toggleExpandRow });
 
   return (
@@ -63,7 +66,7 @@ function QuotationList() {
               margin="0 20px 0 auto"
               width="fit-content"
               items={[
-                { text: 'Create Quotation', onClick: handleAddQuotation, colorScheme: 'success-800', textColor: 'white-200', ...SHARED_BTN },
+                { text: draft ? 'Continue Draft' : 'Create Quotation', onClick: handleAddQuotation, colorScheme: draft ? 'warning-800' : 'success-800', textColor: 'white-200', ...SHARED_BTN },
                 ...(signAll.pendingCount > 0
                   ? [{ text: `Sign All (${signAll.pendingCount})`, onClick: signAll.requestSignAll, colorScheme: 'warning-800', textColor: 'white-200', disabled: signAll.isSigningAll, ...SHARED_BTN }]
                   : []),

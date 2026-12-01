@@ -860,6 +860,19 @@ function QuotationForm({ edit, amendment, amendmentUpdate, editAmendment, duplic
             width: 'fit-content',
             ...SHARED_BTN,
           }] : []),
+          ...(quotationForm.isDraftMode ? [{
+            text: 'Save as Draft',
+            onClick: quotationForm.saveQuotationDraft,
+            colorScheme: 'info-800',
+            width: 'fit-content',
+            ...SHARED_BTN,
+          }, {
+            text: 'Discard Draft',
+            onClick: quotationForm.discardQuotationDraft,
+            colorScheme: 'error-800',
+            width: 'fit-content',
+            ...SHARED_BTN,
+          }] : []),
           {
             text: 'Undo',
             onClick: undo,

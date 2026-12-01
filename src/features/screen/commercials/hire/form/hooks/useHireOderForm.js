@@ -6,6 +6,7 @@ import { useQuotationHeaderMerge } from '@/features/screen/commercials/quotation
 import { resetHeaderSpans } from '@/features/screen/commercials/quotation/form/helper/quotation.header.merge.helper';
 import { useColumnWidthResize } from '@/features/screen/commercials/quotation/form/hooks/useColumnWidthResize';
 import { clearColumnWidths } from '@/features/screen/commercials/quotation/shared/helper/quotation.column.width.helper';
+import { useDocumentDraft } from '@/features/core/document/draft/hooks/useDocumentDraft';
 import {
   fetchLatestHireOrderRef,
   getHireOrderByRef,
@@ -51,6 +52,7 @@ export const useHireOderForm = ({ edit, amendment, editAmendment, duplicate }) =
   const isEditAmendmentMode = !!(editAmendment && refNo);
   const isAmendmentMode = !!(amendment && refNo);
   const isDuplicateMode = !!(duplicate && refNo);
+  const isDraftMode = !isEditMode && !isAmendmentMode;
 
   const [hireOrderData, setHireOrderData] = useState(DEFAULT_HIRE_ORDER_DATA);
   const [columns, setColumns] = useState(DEFAULT_COLUMNS);
@@ -108,6 +110,7 @@ export const useHireOderForm = ({ edit, amendment, editAmendment, duplicate }) =
   };
 
   const history = useHireOrderHistory({ snapshot: historySnapshot, applySnapshot: applyHistorySnapshot });
+  const draft = useDocumentDraft({ basePath: '/order/hire/draft', isActive: isDraftMode, snapshot: historySnapshot });
 
   const replacePaymentTerms = (terms) => {
     setPaymentTerms(terms);
@@ -142,12 +145,9 @@ export const useHireOderForm = ({ edit, amendment, editAmendment, duplicate }) =
 
   useEffect(() => {
     history.suppressNext();
-    if (isDuplicateMode) {
-      fetchLatestHireOrderNumber();
-      loadSourceHireOrder(refNo);
-    } else if (isAmendmentMode) fetchHireOrderForAmendmentEdit();
+    if (isAmendmentMode) fetchHireOrderForAmendmentEdit();
     else if (isEditMode) fetchHireOrderForEdit();
-    else fetchLatestHireOrderNumber();
+    else initializeNewHireOrder();
 
     fetchCompanies();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -163,6 +163,23 @@ export const useHireOderForm = ({ edit, amendment, editAmendment, duplicate }) =
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  const initializeNewHireOrder = async () => {
+    try {
+      const reservation = await draft.reserve();
+      setHireOrderCounter(reservation.counter);
+      if (reservation.payload) {
+        applyHistorySnapshot(reservation.payload);
+        return;
+      }
+      setHireOrderData((prev) => ({ ...prev, hireOrderRef: reservation.reference }));
+      if (isDuplicateMode) await loadSourceHireOrder(refNo);
+    } catch (error) {
+      console.error('[HroForm] initializeNewHireOrder error:', error);
+      await fetchLatestHireOrderNumber();
+      if (isDuplicateMode) await loadSourceHireOrder(refNo);
+    }
+  };
 
   const fetchLatestHireOrderNumber = async () => {
     try {
@@ -656,6 +673,8 @@ export const useHireOderForm = ({ edit, amendment, editAmendment, duplicate }) =
         }
       }
 
+      if (isDraftMode) draft.markFinished();
+
       const amendmentMessage = sendForApproval ? 'Amendment saved and sent for approval!' : 'Amendment saved successfully!';
       const msg = isAmendmentMode ? amendmentMessage : isEditMode ? 'Hire order updated successfully!' : 'Hire order saved successfully!';
       setSaveStatus(msg);
@@ -679,6 +698,18 @@ export const useHireOderForm = ({ edit, amendment, editAmendment, duplicate }) =
 
   const saveHireOrderData = () => persistHireOrder(false);
   const saveHireOrderAndSend = () => persistHireOrder(true);
+
+  const saveHireOrderDraft = async () => {
+    const isSaved = await draft.saveNow();
+    setSaveStatus(isSaved ? 'Draft saved' : 'Error: Draft could not be saved');
+    setTimeout(() => setSaveStatus(''), 2500);
+  };
+
+  const discardHireOrderDraft = async () => {
+    if (!window.confirm('Discard this draft and release its reference number?')) return;
+    await draft.discard();
+    navigate(-1);
+  };
 
   return {
     ...headerMerge,
@@ -776,6 +807,9 @@ export const useHireOderForm = ({ edit, amendment, editAmendment, duplicate }) =
     handleDiscountButtonMouseLeave,
     saveHireOrderData,
     saveHireOrderAndSend,
+    isDraftMode,
+    saveHireOrderDraft,
+    discardHireOrderDraft,
   };
 };
 
