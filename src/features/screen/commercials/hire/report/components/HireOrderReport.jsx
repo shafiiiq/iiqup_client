@@ -99,7 +99,7 @@ export function ReportData({ data, signatureSlots, onSign, isSigning }) {
     <tr key={rowKey}>
       <td className="features screen hire order report sn-cell">{item.isContinuation ? '' : absoluteIndex + 1}</td>
       {columns.map((col) => (
-        <td key={col.id} className={col.id === 'description' ? 'features screen hire order report items-description-data' : ''}>
+        <td key={col.id}>
           {item.isContinuation && col.id !== item.splitColumnId ? null : (col.id === 'unitPrice' || col.type === 'calculated') ? (
             formatCurrency(item[col.id])
           ) : (
