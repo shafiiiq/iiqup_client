@@ -1,6 +1,7 @@
 import Tabs from '@/shared/components/widgets/tabs/Tabs';
 import Button from '@/shared/components/widgets/button/Button';
 import Toast from '@/shared/components/widgets/toast/Toast';
+import MaintenancePostConfirmModal from '../../../components/MaintenancePostConfirmModal';
 
 import { isOilOrNormalService } from '../../../helper/maintenance.helper';
 import { FORM_SECTIONS } from '../../../form/constants/maintenance.form.constant';
@@ -130,6 +131,13 @@ function MaintenanceRecordForm() {
         textColor={form.toastConfig.textColor}
         duration={4000}
         position="top-center"
+      />
+
+      <MaintenancePostConfirmModal
+        isOpen={form.isPostConfirmOpen}
+        onPost={() => form.confirmPostChoice(true)}
+        onSkipPost={() => form.confirmPostChoice(false)}
+        onCancel={form.cancelPostConfirm}
       />
     </div>
   );

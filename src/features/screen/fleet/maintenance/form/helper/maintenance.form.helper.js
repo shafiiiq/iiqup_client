@@ -239,9 +239,10 @@ const pickHistoryFields = ({ date, serviceHrs, nextServiceHrs, fullService }) =>
   fullService,
 });
 
-export const buildCreatePayload = ({ formData, history, attachmentSessionIds, complaintId }) => ({
+export const buildCreatePayload = ({ formData, history, attachmentSessionIds, complaintId, shouldPostToGroup }) => ({
   ...buildSharedPayload({ formData, attachmentSessionIds }),
   ...(complaintId && { complaintId }),
+  shouldPostToGroup,
   rows: [pickHistoryFields(history)],
 });
 

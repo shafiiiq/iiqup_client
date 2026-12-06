@@ -51,6 +51,7 @@ export function useMaintenanceForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isPrefetching, setIsPrefetching] = useState(mode === 'edit');
   const [toastConfig, setToastConfig] = useState(DEFAULT_TOAST);
+  const [isPostConfirmOpen, setIsPostConfirmOpen] = useState(false);
 
   const { loadExistingAttachments } = attachmentState;
 
@@ -201,24 +202,27 @@ export function useMaintenanceForm() {
 
   const showErrorToast = (message) => setToastConfig({ isOpen: true, type: 'error', message, textColor: '#ffffff' });
 
-  const handleSubmit = useCallback(async () => {
+  const validateBeforeSubmit = useCallback(() => {
     const firstIncompleteSection = FORM_SECTION_ORDER.find((section) => missingBySection[section].length > 0);
     if (firstIncompleteSection) {
       showErrorToast('Please fill all required fields before submitting');
       setActiveSection(firstIncompleteSection);
-      return;
+      return false;
     }
     if (attachmentState.hasUploadingAttachment) {
       showErrorToast('Please wait for attachment uploads to finish');
       setActiveSection(FORM_SECTIONS.ATTACHMENTS);
-      return;
+      return false;
     }
     if (attachmentState.hasFailedAttachment) {
       showErrorToast('Remove failed attachment uploads before submitting');
       setActiveSection(FORM_SECTIONS.ATTACHMENTS);
-      return;
+      return false;
     }
+    return true;
+  }, [missingBySection, attachmentState.hasUploadingAttachment, attachmentState.hasFailedAttachment]);
 
+  const submitRecord = useCallback(async (shouldPostToGroup) => {
     setIsSubmitting(true);
 
     try {
@@ -226,7 +230,9 @@ export function useMaintenanceForm() {
       const { response, result } =
         mode === 'edit'
           ? await updateMaintenance(maintenanceId, buildUpdatePayload({ formData, history, attachmentSessionIds }))
-          : await createMaintenance(buildCreatePayload({ formData, history, attachmentSessionIds, complaintId }));
+          : await createMaintenance(
+              buildCreatePayload({ formData, history, attachmentSessionIds, complaintId, shouldPostToGroup })
+            );
 
       if (response.status === 409) {
         showAlert(result.message || 'A record for this date already exists', 'warning', '#000000');
@@ -253,18 +259,26 @@ export function useMaintenanceForm() {
     } finally {
       setIsSubmitting(false);
     }
-  }, [
-    mode,
-    maintenanceId,
-    complaintId,
-    formData,
-    history,
-    missingBySection,
-    attachmentState,
-    navigate,
-    showAlert,
-    triggerVibration,
-  ]);
+  }, [mode, maintenanceId, complaintId, formData, history, attachmentState, navigate, showAlert, triggerVibration]);
+
+  const handleSubmit = useCallback(() => {
+    if (!validateBeforeSubmit()) return;
+    if (mode === 'edit') {
+      submitRecord(false);
+      return;
+    }
+    setIsPostConfirmOpen(true);
+  }, [mode, validateBeforeSubmit, submitRecord]);
+
+  const confirmPostChoice = useCallback(
+    (shouldPostToGroup) => {
+      setIsPostConfirmOpen(false);
+      submitRecord(shouldPostToGroup);
+    },
+    [submitRecord]
+  );
+
+  const cancelPostConfirm = useCallback(() => setIsPostConfirmOpen(false), []);
 
   return {
     mode,
@@ -277,6 +291,9 @@ export function useMaintenanceForm() {
     isPrefetching,
     toastConfig,
     closeToast,
+    isPostConfirmOpen,
+    confirmPostChoice,
+    cancelPostConfirm,
     equipmentSearch,
     attachmentState,
     handleChange,

@@ -42,6 +42,7 @@ export function useMaintenanceRecordForm() {
   const [activeSection, setActiveSection] = useState(RECORD_FORM_SECTIONS.EQUIPMENT);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [toastConfig, setToastConfig] = useState(DEFAULT_TOAST);
+  const [isPostConfirmOpen, setIsPostConfirmOpen] = useState(false);
 
   const equipmentSearch = useEquipmentSearch();
   const attachmentActions = useMaintenanceRecordAttachments({ cards, setCards });
@@ -199,7 +200,7 @@ export function useMaintenanceRecordForm() {
 
   const showErrorToast = (message) => setToastConfig({ isOpen: true, type: 'error', message, textColor: '#ffffff' });
 
-  const handleSubmit = async () => {
+  const handleSubmit = () => {
     const pendingCards = cards.filter((card) => card.submitStatus !== RECORD_SUBMIT_STATUS.SUCCESS);
     if (pendingCards.length === 0) return;
 
@@ -211,6 +212,19 @@ export function useMaintenanceRecordForm() {
       return;
     }
 
+    setIsPostConfirmOpen(true);
+  };
+
+  const confirmPostChoice = (shouldPostToGroup) => {
+    setIsPostConfirmOpen(false);
+    submitRecords(shouldPostToGroup);
+  };
+
+  const cancelPostConfirm = () => setIsPostConfirmOpen(false);
+
+  const submitRecords = async (shouldPostToGroup) => {
+    const pendingCards = cards.filter((card) => card.submitStatus !== RECORD_SUBMIT_STATUS.SUCCESS);
+
     setIsSubmitting(true);
     let failedCount = 0;
 
@@ -221,6 +235,7 @@ export function useMaintenanceRecordForm() {
             formData: card.formData,
             history: card.history,
             attachmentSessionIds: getCompletedSessionIds(card),
+            shouldPostToGroup,
           })
         );
 
@@ -268,6 +283,9 @@ export function useMaintenanceRecordForm() {
     isSubmitting,
     toastConfig,
     closeToast,
+    isPostConfirmOpen,
+    confirmPostChoice,
+    cancelPostConfirm,
     hasUrlRegNo,
     equipmentSearch,
     attachmentActions,
