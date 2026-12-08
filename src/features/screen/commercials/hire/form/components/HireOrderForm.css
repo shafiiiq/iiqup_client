@@ -138,6 +138,37 @@
   border-bottom: none;
 }
 
+.features.screen.hire.order.items-table td.suggestion-host {
+  overflow: visible !important;
+}
+
+.features.screen.hire.order.suggestion-cell {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.features.screen.hire.order.suggestion-options {
+  max-height: 336px;
+  overflow-y: auto;
+}
+
+.features.screen.hire.order.suggestion-option {
+  text-align: left;
+  font-size: 11pt;
+  color: #333;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.features.screen.hire.order.suggestion-priority-tag {
+  display: inline-block;
+  margin-bottom: 4px;
+  font-size: 9pt;
+  font-weight: bold;
+  color: #0066cc;
+}
+
 .features.screen.hire.order.company-name,
 .features.screen.hire.order.attention-name {
   font-weight: bold;

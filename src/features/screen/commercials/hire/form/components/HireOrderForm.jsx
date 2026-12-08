@@ -5,6 +5,7 @@ import A2Paper, { A2PaginationEngine, groupBlocksBySection } from '@/shared/comp
 import HireOrderImportOverlay from './HireOrderImportOverlay';
 import HireOrderHeaderContextMenu from './fragments/HireOrderHeaderContextMenu';
 import HireOrderHeaderLabelEditor from './fragments/HireOrderHeaderLabelEditor';
+import HireOrderSuggestionCell from './fragments/HireOrderSuggestionCell';
 import RichField from '@/shared/components/widgets/input/RichField';
 import { stripHtml } from '@/shared/components/widgets/input/richText';
 import QuotationHeaderLabel from '@/features/screen/commercials/quotation/shared/components/QuotationHeaderLabel';
@@ -12,6 +13,8 @@ import { resolveHeaderCells } from '@/features/screen/commercials/quotation/shar
 import QuotationColumnGroup from '@/features/screen/commercials/quotation/shared/components/QuotationColumnGroup';
 
 import { useHireOderForm } from '../hooks/useHireOderForm';
+import useHireOrderSuggestions from '../hooks/useHireOrderSuggestions';
+import { isSuggestibleColumn } from '../helper/hire.order.suggestion.helper';
 import { formatCurrency, isTermHeading, getTermText } from '../helper/hire.order.form.helper';
 import { SHARED_BTN, COLUMN_TEMPLATE_LABELS, OPERATIONS_SUPERVISOR_NAME } from '../constants/hire.order.form.constant';
 import './HireOrderForm.css';
@@ -78,6 +81,7 @@ function HireOrderForm({ edit, amendment, editAmendment, duplicate }) {
   const [selectedTermIndex, setSelectedTermIndex] = useState(null);
   const [dragColumnIndex, setDragColumnIndex] = useState(null);
   const hireOrderForm = useHireOderForm({ edit, amendment, editAmendment, duplicate });
+  const itemSuggestions = useHireOrderSuggestions({ columns: hireOrderForm.columns });
 
   const {
     hireOrderData,
@@ -187,7 +191,10 @@ function HireOrderForm({ edit, amendment, editAmendment, duplicate }) {
       </td>
 
       {columns.map((col) => (
-        <td key={col.id}>
+        <td
+          key={col.id}
+          className={isSuggestibleColumn(columns, col.id) ? 'features screen hire order suggestion-host' : undefined}
+        >
           {col.type === 'calculated' ? (
             autoCalculateTotal ? (
               <span className="features screen hire order calculated-total">{formatCurrency(item[col.id])}</span>
@@ -207,6 +214,26 @@ function HireOrderForm({ edit, amendment, editAmendment, duplicate }) {
               value={item[col.id] ?? ''}
               onChange={(e) => handleItemChange(absoluteIndex, col.id, e.target.value)}
               step="0.01"
+            />
+          ) : isSuggestibleColumn(columns, col.id) ? (
+            <HireOrderSuggestionCell
+              value={item[col.id] ?? ''}
+              placeholder={`Enter ${stripHtml(col.label).toLowerCase()}`}
+              isOpen={itemSuggestions.activeCell?.rowIndex === absoluteIndex && itemSuggestions.activeCell?.columnId === col.id}
+              suggestions={itemSuggestions.suggestions}
+              isSearching={itemSuggestions.isSearching}
+              isLoadingMore={itemSuggestions.isLoadingMore}
+              hasMore={itemSuggestions.hasMore}
+              onFocus={() => itemSuggestions.openSuggestions(absoluteIndex, col.id, item[col.id])}
+              onChange={(e) => {
+                handleItemChange(absoluteIndex, col.id, e.target.value);
+                itemSuggestions.openSuggestions(absoluteIndex, col.id, e.target.value);
+              }}
+              onSelect={(selectedValue) => {
+                handleItemChange(absoluteIndex, col.id, selectedValue);
+                itemSuggestions.closeSuggestions();
+              }}
+              onLoadMore={itemSuggestions.loadMore}
             />
           ) : (
             <RichField

@@ -36,9 +36,19 @@ export const COLUMN_TEMPLATES = {
   ],
 };
 
+export const HIRE_ITEM_SUGGESTION_COLUMN_ID = {
+  DESCRIPTION: 'description',
+  OPERATOR: 'operator',
+  LOCATION: 'location',
+};
+
+export const EQUIPMENT_TUV_TPC_MARKER_COLUMN_ID = 'validityRequired';
+export const EQUIPMENT_SUGGESTION_LIMIT = 3;
+export const SERIAL_NUMBER_PLACEHOLDER = '--enter serial number--';
+
 export const COLUMN_TEMPLATE_LABELS = {
   DEFAULT: 'Default',
-  TUV_TPC_RENEWAL: 'TUV/TPC Renewal',
+  TUV_TPC_RENEWAL: 'Equipment TUV/TPC',
   OPERATOR_TPC_TUV: 'Operator TPC/TUV',
   EQUIPMENT_HIRING_FROM_SUPPLIER: 'Equipment Hiring From Supplier',
 };
