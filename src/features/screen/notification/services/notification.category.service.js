@@ -22,3 +22,19 @@ export const removeCategoryMember = async (categoryKey, uniqueCode) =>
     await apiRequest(`${buildMembersPath(categoryKey)}/${encodeURIComponent(uniqueCode)}`, 'DELETE'),
     'Failed to remove participant'
   );
+
+export const fetchCategoryMedia = async (categoryKey) => {
+  const body = await readResponseBody(
+    await apiRequest(`/notification/categories/${encodeURIComponent(categoryKey)}/media`),
+    'Failed to load media'
+  );
+  return body.data ?? [];
+};
+
+export const createNotificationCategory = async ({ label, uniqueCodes }) => {
+  const body = await readResponseBody(
+    await apiRequest('/notification/categories', 'POST', { label, uniqueCodes }),
+    'Failed to create category'
+  );
+  return body.data;
+};

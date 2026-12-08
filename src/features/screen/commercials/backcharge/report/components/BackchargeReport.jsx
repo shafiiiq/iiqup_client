@@ -24,6 +24,7 @@ function BackchargeReport() {
     isSendingEmail,
     signing,
     signatureSlots,
+    isSignaturesLoaded,
     isActivationAvailable,
     canRequestFamilyAccess,
     openActivationModal,
@@ -51,7 +52,7 @@ function BackchargeReport() {
     handleEmailFormChange,
   } = useBackchargeReport();
 
-  if (isLoading && !documentExists) {
+  if ((isLoading && !documentExists) || !isSignaturesLoaded) {
     return <A2PaperSkeleton />;
   }
 

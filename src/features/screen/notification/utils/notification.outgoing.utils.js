@@ -23,7 +23,12 @@ export const formatRemainingTime = (outgoing, now) => {
 };
 
 export const filterOutgoingForTab = (items, tab) => {
+  if (tab.personCode) return [];
   if (tab.tab === 'all') return items;
   if (tab.tab !== 'category') return [];
-  return items.filter((item) => item.categoryLabel?.toLowerCase() === tab.label.toLowerCase());
+  return items.filter(
+    (item) =>
+      (tab.categoryKey && item.categoryKey === tab.categoryKey) ||
+      item.categoryLabel?.toLowerCase() === tab.label.toLowerCase()
+  );
 };

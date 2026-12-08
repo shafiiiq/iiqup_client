@@ -1,0 +1,567 @@
+.features.screen.notification.workspace {
+  display: flex;
+  gap: 16px;
+  height: calc(100vh - 6rem);
+  padding: 16px;
+  box-sizing: border-box;
+  color: var(--text-color);
+}
+
+.features.screen.notification.list-pane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 420px;
+  min-width: 420px;
+  flex-shrink: 0;
+  padding: 16px 0 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: var(--bg-card);
+  border: 1px solid var(--color-primary-700);
+  border-radius: var(--radius-4xl);
+  corner-shape: squircle;
+}
+
+.features.screen.notification.list-header {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 16px;
+}
+
+.features.screen.notification.list-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.features.screen.notification.list-title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 500;
+}
+
+.features.screen.notification.list-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.features.screen.notification.segmented-toggle {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 4px;
+  padding: 4px;
+  background: var(--bg-quaternary);
+  border-radius: var(--radius-4xl);
+  corner-shape: squircle;
+}
+
+.features.screen.notification.segmented-option {
+  padding: 8px 16px;
+  border: none;
+  border-radius: var(--radius-4xl);
+  corner-shape: squircle;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.features.screen.notification.segmented-option.active {
+  background: var(--color-primary);
+  color: var(--text-inverse);
+}
+
+.features.screen.notification.list-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: 100px;
+  scrollbar-width: none;
+}
+
+.features.screen.notification.list-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.features.screen.notification.summary-list {
+  gap: 0;
+}
+
+.features.screen.notification.summary-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--color-primary-700);
+  cursor: pointer;
+}
+
+.features.screen.notification.summary-row:hover,
+.features.screen.notification.summary-row.selected {
+  background: var(--bg-hover);
+}
+
+.features.screen.notification.summary-row-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.features.screen.notification.summary-row-title {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.features.screen.notification.summary-row-text {
+  display: -webkit-box;
+  margin: 4px 0 0;
+  overflow: hidden;
+  font-size: 15px;
+  color: var(--text-secondary);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.features.screen.notification.draft-text {
+  font-weight: 600;
+  color: var(--color-error-500);
+}
+
+.features.screen.notification.summary-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+  gap: 4px;
+}
+
+.features.screen.notification.summary-pending {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.features.screen.notification.select-circle {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border: 2px solid var(--color-primary);
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.features.screen.notification.select-circle.selected {
+  background: var(--color-primary);
+  box-shadow: inset 0 0 0 3px var(--bg-card);
+}
+
+.features.screen.notification.category-avatar {
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.features.screen.notification.category-avatar.fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-quaternary);
+  color: var(--text-secondary);
+}
+
+.features.screen.notification.mark-all-read-wrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.features.screen.notification.mark-all-read-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border: 1px solid var(--color-primary-700);
+  border-radius: var(--radius-4xl);
+  background: var(--bg-sidebar);
+  color: var(--color-primary);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.features.screen.notification.forward-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.features.screen.notification.forward-bar-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 24px;
+  border: 1px solid var(--color-primary-700);
+  border-radius: var(--radius-4xl);
+  background: var(--bg-sidebar);
+  color: var(--text-color);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.features.screen.notification.forward-bar-button.primary {
+  background: var(--color-primary);
+  color: var(--text-inverse);
+}
+
+.features.screen.notification.forward-bar-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.features.screen.notification.conversation-column {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+
+.features.screen.notification.conversation-pane {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--bg-card);
+  border: 1px solid var(--color-primary-700);
+  border-radius: var(--radius-4xl);
+  corner-shape: squircle;
+}
+
+.features.screen.notification.select-conversation {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  text-align: center;
+  color: var(--text-secondary);
+  background: var(--bg-card);
+  border: 1px solid var(--color-primary-700);
+  border-radius: var(--radius-4xl);
+  corner-shape: squircle;
+}
+
+.features.screen.notification.conversation-header {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-primary-700);
+}
+
+.features.screen.notification.conversation-profile {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--text-color);
+  text-align: left;
+  cursor: pointer;
+}
+
+.features.screen.notification.conversation-profile:disabled {
+  cursor: default;
+}
+
+.features.screen.notification.conversation-profile-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.features.screen.notification.conversation-name {
+  font-size: 18px;
+}
+
+.features.screen.notification.conversation-status {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.features.screen.notification.status-active {
+  color: var(--color-primary);
+}
+
+.features.screen.notification.conversation-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.features.screen.notification.conversation-scroll {
+  flex: 1;
+  display: flex;
+  flex-direction: column-reverse;
+  overflow-y: auto;
+  padding: 8px 0 16px;
+  scrollbar-width: thin;
+}
+
+.features.screen.notification.conversation-body .unread-pill-wrap {
+  position: absolute;
+}
+
+.features.screen.notification.conversation-body .unread-pill-wrap.top {
+  top: 56px;
+}
+
+.features.screen.notification.conversation-body .unread-pill-wrap.bottom {
+  bottom: 16px;
+}
+
+.features.screen.notification.date-chip-wrap {
+  position: absolute;
+  top: 12px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.features.screen.notification.date-chip-wrap.visible {
+  opacity: 1;
+}
+
+.features.screen.notification.date-chip {
+  padding: 6px 16px;
+  border: 1px solid var(--color-primary-700);
+  border-radius: var(--radius-4xl);
+  background: var(--bg-sidebar);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.features.screen.notification.scroll-latest-button {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 5;
+}
+
+.features.screen.notification.composer-dock {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--color-primary-700);
+}
+
+.features.screen.notification.quick-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.features.screen.notification.quick-action-button {
+  padding: 8px 18px;
+  border: 1px solid var(--color-primary-700);
+  border-radius: var(--radius-4xl);
+  background: var(--bg-quaternary);
+  color: var(--color-primary);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.features.screen.notification.mention-layer {
+  color: var(--text-color);
+}
+
+.features.screen.notification.transparent-text {
+  color: transparent;
+  caret-color: var(--text-color);
+}
+
+.features.screen.notification.voice-preview-audio {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+}
+
+.features.screen.notification.thread-composer {
+  margin-top: 8px;
+}
+
+.features.screen.notification.text-action-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+}
+
+.features.screen.notification.text-action-menu {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  border: 1px solid var(--color-primary-700);
+  border-radius: var(--radius-2xl);
+  corner-shape: squircle;
+  background: var(--bg-sidebar);
+  box-shadow: var(--shadow-2xl);
+}
+
+.features.screen.notification.text-action-item {
+  height: 44px;
+  padding: 0 16px;
+  background: none;
+  border: none;
+  border-radius: var(--radius-xl);
+  color: var(--text-color);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.features.screen.notification.text-action-item:hover {
+  background: var(--bg-hover);
+}
+
+.features.screen.notification.avatar-picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 88px;
+  height: 88px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--bg-quaternary);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.features.screen.notification.avatar-picker-image {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.features.screen.notification.avatar-picker-badge {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--text-inverse);
+}
+
+.features.screen.notification.setup-details {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.features.screen.notification.setup-avatar-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.features.screen.notification.category-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.features.screen.notification.members-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.features.screen.notification.members-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.features.screen.notification.media-button.active {
+  color: var(--color-primary);
+}
+
+.features.screen.notification.media-button.danger {
+  color: var(--color-error-500);
+}
+
+.features.screen.notification.media-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+}
+
+.features.screen.notification.media-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: none;
+  background: var(--bg-quaternary);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.features.screen.notification.media-tile-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (max-width: 1100px) {
+  .features.screen.notification.workspace {
+    flex-direction: column;
+    height: auto;
+  }
+
+  .features.screen.notification.list-pane {
+    width: 100%;
+    min-width: 0;
+    height: 50vh;
+  }
+
+  .features.screen.notification.conversation-column {
+    height: 80vh;
+  }
+}

@@ -10,61 +10,42 @@ const SUMMARY_RELOAD_DEBOUNCE_MS = 400;
 export const useNotificationSummaries = (viewMode) => {
   const unreadCount = useUnreadCount();
   const activityCounts = useActivityCounts();
-  const isCategoryMode = viewMode === NOTIFICATION_VIEW_MODES.CATEGORY;
   const [categories, setCategories] = useState([]);
   const [people, setPeople] = useState([]);
-  const [isCategoriesLoading, setIsCategoriesLoading] = useState(false);
-  const [isPeopleLoading, setIsPeopleLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(false);
   const reloadTimerRef = useRef(null);
 
-  const loadPeople = useCallback(async (shouldShowLoader) => {
-    if (shouldShowLoader) setIsPeopleLoading(true);
-    try {
-      setPeople(await fetchPersonSummaries());
-    } catch (error) {
-      console.error('loadPeople:', error);
-    } finally {
-      setIsPeopleLoading(false);
-    }
-  }, []);
-
-  const loadCategories = useCallback(
+  const load = useCallback(
     async (shouldShowLoader) => {
-      if (!isCategoryMode) return;
-      if (shouldShowLoader) setIsCategoriesLoading(true);
+      if (shouldShowLoader) setIsLoading(true);
       try {
-        setCategories(await fetchCategorySummaries());
+        if (viewMode === NOTIFICATION_VIEW_MODES.CATEGORY) setCategories(await fetchCategorySummaries());
+        else setPeople(await fetchPersonSummaries());
       } catch (error) {
-        console.error('loadCategories:', error);
+        console.error('loadSummaries:', error);
       } finally {
-        setIsCategoriesLoading(false);
+        setIsLoading(false);
+        setIsLoaded(true);
       }
     },
-    [isCategoryMode]
+    [viewMode]
   );
+
+  const reload = useCallback(() => load(false), [load]);
 
   const scheduleReload = useCallback(() => {
     if (reloadTimerRef.current) clearTimeout(reloadTimerRef.current);
-    reloadTimerRef.current = setTimeout(() => {
-      loadPeople(false);
-      loadCategories(false);
-    }, SUMMARY_RELOAD_DEBOUNCE_MS);
-  }, [loadPeople, loadCategories]);
+    reloadTimerRef.current = setTimeout(() => load(false), SUMMARY_RELOAD_DEBOUNCE_MS);
+  }, [load]);
 
   useEffect(() => {
-    loadPeople(true);
-  }, [loadPeople]);
-
-  useEffect(() => {
-    loadCategories(true);
-  }, [loadCategories]);
-
-  useEffect(
-    () => () => {
+    setIsLoaded(false);
+    load(true);
+    return () => {
       if (reloadTimerRef.current) clearTimeout(reloadTimerRef.current);
-    },
-    []
-  );
+    };
+  }, [load]);
 
   useEffect(() => notificationFeed.subscribe(scheduleReload), [scheduleReload]);
 
@@ -72,5 +53,5 @@ export const useNotificationSummaries = (viewMode) => {
     scheduleReload();
   }, [unreadCount, activityCounts.mentions, activityCounts.replies, scheduleReload]);
 
-  return { categories, people, isCategoriesLoading, isPeopleLoading };
+  return { categories, people, isLoading, isLoaded, reload };
 };

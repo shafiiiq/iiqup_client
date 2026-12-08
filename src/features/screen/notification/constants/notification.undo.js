@@ -1,0 +1,1 @@
+export const NOTIFICATION_UNDO_DURATION_MS = 5000;

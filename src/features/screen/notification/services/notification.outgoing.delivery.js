@@ -2,7 +2,7 @@ import { sendComposedMessage } from './notification.composer.service';
 import { submitDistributionFromText } from './notification.distribution.submit';
 import { uploadAttachmentsWithProgress } from './notification.upload.service';
 
-export const deliverOutgoingPayload = async (payload, onProgress) => {
+export const deliverOutgoingPayload = async (payload, clientRequestId, onProgress) => {
   if (payload.distribution) {
     await submitDistributionFromText({
       distribution: payload.distribution.definition,
@@ -25,5 +25,6 @@ export const deliverOutgoingPayload = async (payload, onProgress) => {
     categoryLabel: payload.categoryLabel,
     attachments,
     featureLinks: payload.featureLinks.map((link) => ({ featureKey: link.featureKey, identifier: link.identifier })),
+    clientRequestId,
   });
 };

@@ -6,7 +6,6 @@ const hasFilledDistributionValue = (text, distribution) =>
 export const hasComposerDraftContent = ({
   text,
   distribution,
-  categoryLabel,
   attachmentCount,
   mediaFileCount,
   featureLinkCount,
@@ -15,5 +14,5 @@ export const hasComposerDraftContent = ({
   if (attachmentCount > 0 || mediaFileCount > 0 || featureLinkCount > 0) return true;
   if (suspendedText.trim().length > 0) return true;
   if (distribution) return hasFilledDistributionValue(text, distribution);
-  return text.trim().length > 0 || Boolean(categoryLabel);
+  return text.trim().length > 0;
 };

@@ -13,6 +13,7 @@ export const useCategoryMembers = (categoryKey) => {
   const { showAlert } = useAlert();
   const [members, setMembers] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(false);
   const [query, setQuery] = useState('');
   const [suggestions, setSuggestions] = useState([]);
 
@@ -31,9 +32,13 @@ export const useCategoryMembers = (categoryKey) => {
     setMembers([]);
     setQuery('');
     setSuggestions([]);
+    setIsLoaded(false);
     if (!categoryKey) return;
     setIsLoading(true);
-    run(() => fetchCategoryMembers(categoryKey)).finally(() => setIsLoading(false));
+    run(() => fetchCategoryMembers(categoryKey)).finally(() => {
+      setIsLoading(false);
+      setIsLoaded(true);
+    });
   }, [categoryKey, run]);
 
   useEffect(() => {
@@ -80,5 +85,10 @@ export const useCategoryMembers = (categoryKey) => {
     [categoryKey, run]
   );
 
-  return { members, isLoading, query, setQuery, suggestions, add, confirmRemove };
+  const reload = useCallback(async () => {
+    if (!categoryKey) return;
+    await run(() => fetchCategoryMembers(categoryKey));
+  }, [categoryKey, run]);
+
+  return { members, isLoading, isLoaded, query, setQuery, suggestions, add, reload, confirmRemove };
 };

@@ -21,6 +21,7 @@ export const createNotificationReply = async ({
   attachments,
   parentReplyId,
   featureLinks,
+  clientRequestId,
 }) => {
   const body = await readResponseBody(
     await apiRequest(`/notification/${notificationId}/replies`, 'POST', {
@@ -29,6 +30,7 @@ export const createNotificationReply = async ({
       attachments,
       parentReplyId,
       featureLinks,
+      clientRequestId,
     }),
     'Failed to send reply'
   );

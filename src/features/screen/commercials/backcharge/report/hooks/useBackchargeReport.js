@@ -265,6 +265,7 @@ export const useBackchargeReport = () => {
     isSendingEmail,
     signing,
     signatureSlots: signing.signatureSlots,
+    isSignaturesLoaded: signing.isSignaturesLoaded,
     isActivationAvailable: signing.isActivationAvailable,
     canRequestFamilyAccess: signing.canRequestFamilyAccess,
     openActivationModal: signing.openActivationModal,

@@ -14,17 +14,13 @@ export const toCursorPage = (body) => ({
 export const fetchNotificationPage = async ({ tab, before }) => {
   const query = new URLSearchParams({ tab: tab.tab, limit: String(NOTIFICATION_PAGE_SIZE) });
   if (tab.categoryKey) query.set('categoryKey', tab.categoryKey);
+  if (tab.personCode) query.set('personCode', tab.personCode);
   if (before) query.set('before', before);
   const body = await readResponseBody(
     await apiRequest(`/notification?${query.toString()}`),
     'Failed to load notifications'
   );
   return toCursorPage(body);
-};
-
-export const fetchNotificationTabs = async () => {
-  const body = await readResponseBody(await apiRequest('/notification/tabs'), 'Failed to load tabs');
-  return body.data ?? [];
 };
 
 export const searchNotifications = async (term) => {
@@ -44,6 +40,7 @@ export const searchNotifications = async (term) => {
     source: raw.source ?? null,
     actions: raw.actions ?? [],
     mentions: raw.mentions ?? [],
+    mentionNames: [],
     likeCount: (raw.likes ?? []).length,
     likedByMe: (raw.likes ?? []).some((like) => like.uniqueCode === uniqueCode),
     replyCount: raw.replyCount ?? 0,

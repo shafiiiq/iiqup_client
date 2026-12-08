@@ -1,6 +1,5 @@
 export const DISTRIBUTION_TRIGGER_PATTERN = /(^|\s)\/\/([^\s/]*)$/;
 export const CATEGORY_TRIGGER_PATTERN = /(^|\s)\/([^\s/]*)$/;
-export const CATEGORY_COMPLETION_PATTERN = /(^|\s)\/([^\s/]+)\s/;
 export const FEATURE_TRIGGER_PATTERN = /(?:^|\s)#([^\s#]*)$/;
 export const TRAILING_MENTION_PATTERN = /(?:^|\s)@([^\s@]+)$/;
 export const MENTION_SEARCH_DELAY_MS = 250;
@@ -13,3 +12,7 @@ export const COMPOSER_INPUT_VERTICAL_PADDING = 18;
 export const COMPOSER_EXPAND_LINE_COUNT = 5;
 export const ACTION_LONG_PRESS_DELAY_MS = 400;
 export const ATTACHMENT_THUMBNAIL_SIZE = 64;
+export const STORE_DATA_LABEL = 'Would you like to store the data?';
+export const STOP_STORE_DATA_LABEL = "Don't store the data";
+export const NEW_CATEGORY_LABEL = 'New category?';
+export const NEW_FEATURE_LABEL = 'New Feature?';

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { OUTGOING_SENT_VISIBLE_MS } from '../constants/notification.outgoing';
 import { deliverOutgoingPayload } from '../services/notification.outgoing.delivery';
 import { readCurrentUserActor } from '../utils/notification.current.actor';
+import { buildFilledDistributionText } from '../utils/notification.distribution.fields';
 import { buildOutgoingNotification } from '../utils/notification.outgoing.builders';
 import { createOutgoingId } from '../utils/notification.outgoing.utils';
 
@@ -39,7 +40,7 @@ export const useOutgoingNotifications = ({ onDelivered }) => {
       if (!payload) return;
       updateOutgoing(pendingId, { status: 'sending', progress: 0, errorMessage: null, startedAt: Date.now() });
       try {
-        await deliverOutgoingPayload(payload, (progress) => updateOutgoing(pendingId, { progress }));
+        await deliverOutgoingPayload(payload, pendingId, (progress) => updateOutgoing(pendingId, { progress }));
         updateOutgoing(pendingId, { status: 'sent', progress: 1, errorMessage: null });
         const timerId = setTimeout(async () => {
           timersRef.current.delete(timerId);
@@ -62,6 +63,48 @@ export const useOutgoingNotifications = ({ onDelivered }) => {
     [updateOutgoing, discard]
   );
 
+  const isEditable = useCallback((pendingId) => Boolean(payloadsRef.current[pendingId]), []);
+
+  const readDistributionText = useCallback(
+    (pendingId) => payloadsRef.current[pendingId]?.distribution?.text ?? null,
+    []
+  );
+
+  const editPendingDistribution = useCallback(
+    (pendingId, text) => {
+      const payload = payloadsRef.current[pendingId];
+      if (!payload?.distribution) return;
+      payloadsRef.current[pendingId] = { ...payload, distribution: { ...payload.distribution, text } };
+      setItems((previousItems) =>
+        previousItems.map((item) =>
+          item._id === pendingId
+            ? { ...item, body: buildFilledDistributionText(payload.distribution.definition.fields, text) }
+            : item
+        )
+      );
+      deliver(pendingId);
+    },
+    [deliver]
+  );
+
+  const editPending = useCallback(
+    (pendingId, text, mentionCodes) => {
+      const payload = payloadsRef.current[pendingId];
+      if (!payload || payload.distribution) return;
+      const trimmedText = text.trim();
+      payloadsRef.current[pendingId] = {
+        ...payload,
+        text: trimmedText,
+        mentionCodes: [...new Set([...payload.mentionCodes, ...mentionCodes])],
+      };
+      setItems((previousItems) =>
+        previousItems.map((item) => (item._id === pendingId ? { ...item, body: trimmedText } : item))
+      );
+      deliver(pendingId);
+    },
+    [deliver]
+  );
+
   const enqueue = useCallback(
     (payload) => {
       const pendingId = createOutgoingId();
@@ -73,5 +116,14 @@ export const useOutgoingNotifications = ({ onDelivered }) => {
     [deliver]
   );
 
-  return { items, enqueue, retry: deliver, discard };
+  return {
+    items,
+    enqueue,
+    retry: deliver,
+    discard,
+    isEditable,
+    editPending,
+    readDistributionText,
+    editPendingDistribution,
+  };
 };

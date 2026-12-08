@@ -1,5 +1,7 @@
 
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { splitTextByMentions } from '../../utils/notification.mention.utils';
+import MentionHighlightText from './MentionHighlightText';
 import { useTextareaSelection } from '../../hooks/useTextareaSelection';
 import { renderComponentIcon } from '@/shared/components/icons/icon.render';
 import DistributionGhostText from './DistributionGhostText';
@@ -8,6 +10,7 @@ const ComposerFullTextModal = ({
   isVisible,
   text,
   ghostLines,
+  mentionNames,
   selection,
   onChangeText,
   onSelectionChange,
@@ -16,6 +19,9 @@ const ComposerFullTextModal = ({
 }) => {
   const textareaRef = useRef(null);
   const [scrollOffset, setScrollOffset] = useState(0);
+
+  const mentionSegments = useMemo(() => splitTextByMentions(text, mentionNames), [text, mentionNames]);
+  const isHighlightingMentions = mentionSegments.some((segment) => segment.isMention);
 
   useTextareaSelection({ textareaRef, selection: isVisible ? selection : null, onSelectionApplied });
 
@@ -37,9 +43,16 @@ const ComposerFullTextModal = ({
             scrollOffset={scrollOffset}
             className="features screen notification full-text-ghost-clip"
           />
+          {isHighlightingMentions && (
+            <MentionHighlightText
+              segments={mentionSegments}
+              scrollOffset={scrollOffset}
+              className="features screen notification full-text-ghost-clip mention-layer"
+            />
+          )}
           <textarea
             ref={textareaRef}
-            className="features screen notification full-text-input"
+            className={`features screen notification full-text-input ${isHighlightingMentions ? 'transparent-text' : ''}`.trim()}
             value={text}
             onChange={(event) => onChangeText(event.target.value)}
             onSelect={(event) =>

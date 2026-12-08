@@ -48,7 +48,7 @@ export const useNotificationFeed = ({ selectedTab }) => {
     setNextCursor(null);
     setHasMore(false);
     loadFirstPage(false);
-  }, [selectedTab.id, loadFirstPage]);
+  }, [selectedTab.id, selectedTab.categoryKey, selectedTab.personCode, loadFirstPage]);
 
   const loadMore = useCallback(async () => {
     if (isLoadingMoreRef.current || !hasMoreRef.current || !cursorRef.current) return;
@@ -82,7 +82,10 @@ export const useNotificationFeed = ({ selectedTab }) => {
 
   useEffect(() => {
     let timerId = null;
-    const unsubscribe = notificationFeed.subscribe(() => {
+    const unsubscribe = notificationFeed.subscribe((event) => {
+      if (event.activityType === 'deleted' && event.notificationId) {
+        setItems((previousItems) => previousItems.filter((item) => item._id !== event.notificationId));
+      }
       if (timerId) clearTimeout(timerId);
       timerId = setTimeout(refreshHead, HEAD_REFRESH_DEBOUNCE_MS);
     });
@@ -103,8 +106,12 @@ export const useNotificationFeed = ({ selectedTab }) => {
     );
   }, []);
 
-  const markAllLoadedAsRead = useCallback(() => {
-    setItems((previousItems) => previousItems.map((item) => (item.isRead ? item : { ...item, isRead: true })));
+  const removeItem = useCallback((notificationId) => {
+    setItems((previousItems) => previousItems.filter((item) => item._id !== notificationId));
+  }, []);
+
+  const restoreItem = useCallback((restoredItem) => {
+    setItems((previousItems) => mergeNotificationPages(previousItems, [restoredItem]));
   }, []);
 
   const refresh = useCallback(() => loadFirstPage(true), [loadFirstPage]);
@@ -118,6 +125,7 @@ export const useNotificationFeed = ({ selectedTab }) => {
     loadMore,
     refresh,
     updateItem,
-    markAllLoadedAsRead,
+    removeItem,
+    restoreItem,
   };
 };

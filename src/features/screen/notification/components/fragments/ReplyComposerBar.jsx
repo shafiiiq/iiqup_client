@@ -1,9 +1,26 @@
-import { formatPlaybackTime } from '../../utils/notification.time.format';
+import { useMemo } from 'react';
 import { renderComponentIcon } from '@/shared/components/icons/icon.render';
+import ComposerRecordingBar from './ComposerRecordingBar';
+import ComposerVoicePreview from './ComposerVoicePreview';
 import ReplyInputBar from './ReplyInputBar';
 
 const ReplyComposerBar = ({ view, inputRef, hasContent, isSending, onPressAttach, onPressExpand }) => {
   const { draft } = view;
+  const mentionNames = useMemo(() => draft.mentions.map((mention) => mention.name), [draft.mentions]);
+
+  if (view.recordedVoice) {
+    return (
+      <div className="features screen notification reply-composer">
+        <button type="button" className="features screen notification icon-button" onClick={view.onDiscardRecordedVoice}>
+          {renderComponentIcon('IconlyClose', 24, 'currentColor')}
+        </button>
+        <ComposerVoicePreview file={view.recordedVoice} />
+        <button type="button" className="features screen notification icon-button primary" onClick={view.onSendRecordedVoice}>
+          {renderComponentIcon('IconlySend', 24, 'currentColor')}
+        </button>
+      </div>
+    );
+  }
 
   if (view.isRecording) {
     return (
@@ -11,10 +28,7 @@ const ReplyComposerBar = ({ view, inputRef, hasContent, isSending, onPressAttach
         <button type="button" className="features screen notification icon-button" onClick={view.onCancelRecording}>
           {renderComponentIcon('IconlyClose', 24, 'currentColor')}
         </button>
-        <div className="features screen notification recording-indicator">
-          <span className="features screen notification recording-dot" />
-          {formatPlaybackTime(view.recordingDurationMillis / 1000)}
-        </div>
+        <ComposerRecordingBar durationMillis={view.recordingDurationMillis} />
         <button
           type="button"
           className="features screen notification icon-button"
@@ -22,8 +36,8 @@ const ReplyComposerBar = ({ view, inputRef, hasContent, isSending, onPressAttach
         >
           {renderComponentIcon(view.isRecordingPaused ? 'IconlyPlay' : 'IconlyPause', 24, 'currentColor')}
         </button>
-        <button type="button" className="features screen notification icon-button primary" onClick={view.onSendRecording}>
-          {renderComponentIcon('IconlySend', 24, 'currentColor')}
+        <button type="button" className="features screen notification icon-button primary" onClick={view.onStopRecording}>
+          {renderComponentIcon('IconlyStopCircle', 24, 'currentColor')}
         </button>
       </div>
     );
@@ -36,6 +50,7 @@ const ReplyComposerBar = ({ view, inputRef, hasContent, isSending, onPressAttach
       placeholder={view.activeDistribution ? 'Fill the fields' : 'Write a reply... @ mention, # document, // feature'}
       isEditable={!isSending}
       ghostLines={view.distributionGhostLines}
+      mentionNames={mentionNames}
       selection={view.distributionSelection}
       onChangeText={view.onChangeText}
       onSelectionChange={view.onChangeDistributionSelection}

@@ -1,7 +1,10 @@
 export const FORWARDED_SOCKET_EVENTS = {
   authenticated: 'authenticated',
   new_notification: 'new_notification',
-  notification: 'new_notification',
+  complaint_update: 'complaint_update',
+  message_updated: 'message_updated',
+  schedule_update: 'schedule_update',
+  signup_request_update: 'signup_request_update',
   notification_counts: 'notification_counts',
   notification_activity: 'notification_activity',
   notification_typing: 'notification_typing',

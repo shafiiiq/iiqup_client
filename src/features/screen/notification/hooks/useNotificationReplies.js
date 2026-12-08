@@ -6,6 +6,14 @@ import {
   useNotificationTypingNames,
 } from '@/features/core/messaging/notification/typing/notification.typing';
 import { OUTGOING_SENT_VISIBLE_MS } from '../constants/notification.outgoing';
+import { notificationDraftStore } from '../drafts/notification.draft.store';
+import { resolveReplyDraftThreadId } from '../utils/notification.reply.draft.thread';
+import { resolveReplyShareText } from '../utils/notification.text.action.content';
+import {
+  deleteNotificationReply,
+  editNotificationReplyText,
+  restoreNotificationReply,
+} from '../services/notification.manage.service';
 import { setReplyLike } from '../services/notification.reaction.service';
 import {
   createNotificationReply,
@@ -16,7 +24,11 @@ import {
 import { uploadAttachmentsWithProgress } from '../services/notification.upload.service';
 import { readCurrentUserActor } from '../utils/notification.current.actor';
 import { buildFileKey, pickFiles } from '../utils/notification.file.picker';
-import { extractMentionedCodes, replaceTrailingMention } from '../utils/notification.mention.utils';
+import {
+  extractMentionedCodes,
+  extractMentionedNames,
+  replaceTrailingMention,
+} from '../utils/notification.mention.utils';
 import { buildOutgoingReply } from '../utils/notification.outgoing.builders';
 import { createOutgoingId } from '../utils/notification.outgoing.utils';
 import { stripFeatureTrigger, useFeatureAttachment } from './useFeatureAttachment';
@@ -55,12 +67,28 @@ const mergeReplies = (existingReplies, incomingReplies) => {
   return [...repliesById.values()].sort(compareRepliesOldestFirst);
 };
 
-export const useNotificationReplies = ({ onReplyCreated, onRepliesViewed, onOpenFeatureLink }) => {
+export const useNotificationReplies = ({
+  onReplyCreated,
+  onRepliesViewed,
+  onOpenFeatureLink,
+  onOfferUndo,
+  onOpenReceipts,
+  onOpenLikes,
+  onRequestEdit,
+  onOpenTextActions,
+  onBeginForward,
+  currentUserCode,
+  draftKey,
+  categoryKey,
+}) => {
+  const restoredDraft = useRef(notificationDraftStore.readReply(draftKey)).current;
   const [openThreadId, setOpenThreadId] = useState(null);
+  const [restoredThreadId, setRestoredThreadId] = useState(restoredDraft?.openThreadId ?? null);
   const [highlightedReplyId, setHighlightedReplyId] = useState(null);
   const [threads, setThreads] = useState({});
-  const [drafts, setDrafts] = useState({});
+  const [drafts, setDrafts] = useState(restoredDraft?.drafts ?? {});
   const [recordingThreadId, setRecordingThreadId] = useState(null);
+  const [recordedVoices, setRecordedVoices] = useState({});
   const {
     suggestions: mentionSuggestions,
     search: searchMentions,
@@ -111,6 +139,7 @@ export const useNotificationReplies = ({ onReplyCreated, onRepliesViewed, onOpen
     text: openThreadId ? drafts[openThreadId]?.text ?? '' : '',
     setText: replaceOpenThreadText,
     notificationId: openThreadId,
+    categoryKey,
   });
 
   const loadReplies = useCallback(
@@ -158,15 +187,23 @@ export const useNotificationReplies = ({ onReplyCreated, onRepliesViewed, onOpen
         if (!openId || (event.notificationId && event.notificationId !== openId)) return;
         const thread = threadsRef.current[openId];
         if (!thread) return;
+        if (event.activityType === 'reply_deleted' && event.replyId) {
+          patchThread(openId, (current) => ({
+            ...current,
+            replies: current.replies.filter((reply) => reply._id !== event.replyId),
+          }));
+          return;
+        }
         const loadedCount = Math.max(thread.replies.length, 1);
         const limit = Math.min(thread.hasMore ? loadedCount : loadedCount + MORE_REPLIES_COUNT, MAX_REPLY_PAGE_SIZE);
         loadReplies(openId, { after: null, limit, keepExisting: true });
       }),
-    [loadReplies]
+    [loadReplies, patchThread]
   );
 
   const toggleThread = useCallback(
     (notificationId) => {
+      setRestoredThreadId(null);
       cancelMentionSearch();
       feature.reset();
       distribution.discard();
@@ -184,6 +221,19 @@ export const useNotificationReplies = ({ onReplyCreated, onRepliesViewed, onOpen
     },
     [openThreadId, threads, loadReplies, patchThread, feature.reset, cancelMentionSearch, distribution.discard]
   );
+
+  useEffect(() => {
+    notificationDraftStore.writeReply(draftKey, {
+      openThreadId: resolveReplyDraftThreadId(openThreadId ?? restoredThreadId, drafts),
+      drafts,
+    });
+  }, [draftKey, openThreadId, restoredThreadId, drafts]);
+
+  const openRestoredThread = useCallback(() => {
+    if (!restoredThreadId || openThreadIdRef.current) return;
+    setOpenThreadId(restoredThreadId);
+    loadReplies(restoredThreadId, { after: null, limit: INITIAL_REPLY_COUNT });
+  }, [restoredThreadId, loadReplies]);
 
   const openThreadAtReply = useCallback(
     async (notificationId, replyId) => {
@@ -302,6 +352,7 @@ export const useNotificationReplies = ({ onReplyCreated, onRepliesViewed, onOpen
             featureKey: link.featureKey,
             identifier: link.identifier,
           })),
+          clientRequestId: pendingId,
         });
         const author = createdReply.author?.name ? createdReply.author : readCurrentUserActor();
         const sentReply = {
@@ -361,6 +412,7 @@ export const useNotificationReplies = ({ onReplyCreated, onRepliesViewed, onOpen
         notificationId,
         text,
         mentionCodes: extractMentionedCodes(text, draft.mentions),
+        mentionNames: extractMentionedNames(text, draft.mentions),
         files: draft.attachments,
         parentReplyId: draft.parent?._id ?? null,
         featureLinks: feature.links,
@@ -398,18 +450,35 @@ export const useNotificationReplies = ({ onReplyCreated, onRepliesViewed, onOpen
     [patchThread]
   );
 
-  const sendRecording = useCallback(
+  const finishRecording = useCallback(
     async (notificationId) => {
       try {
         const recordedFile = await voice.stopRecording();
         setRecordingThreadId(null);
-        if (recordedFile) await submitReply(notificationId, recordedFile);
+        if (recordedFile) setRecordedVoices((previousVoices) => ({ ...previousVoices, [notificationId]: recordedFile }));
       } catch (error) {
-        console.error('sendRecording:', error);
+        console.error('finishRecording:', error);
         setRecordingThreadId(null);
       }
     },
-    [voice, submitReply]
+    [voice]
+  );
+
+  const discardRecordedVoice = useCallback((notificationId) => {
+    setRecordedVoices((previousVoices) => {
+      const { [notificationId]: removedVoice, ...remainingVoices } = previousVoices;
+      return remainingVoices;
+    });
+  }, []);
+
+  const sendRecordedVoice = useCallback(
+    async (notificationId) => {
+      const recordedFile = recordedVoices[notificationId];
+      if (!recordedFile) return;
+      discardRecordedVoice(notificationId);
+      await submitReply(notificationId, recordedFile);
+    },
+    [recordedVoices, discardRecordedVoice, submitReply]
   );
 
   const toggleReplyLike = useCallback(
@@ -433,6 +502,130 @@ export const useNotificationReplies = ({ onReplyCreated, onRepliesViewed, onOpen
     },
     [patchThread]
   );
+
+  const refreshReplySummary = useCallback(
+    async (notificationId) => {
+      const summary = await fetchReplySummary(notificationId);
+      patchThread(notificationId, (thread) => ({
+        ...thread,
+        totalCount: summary.total,
+        unseenRemaining: summary.unseen,
+      }));
+      onRepliesViewed(notificationId, summary);
+    },
+    [patchThread, onRepliesViewed]
+  );
+
+  const deleteOwnReply = useCallback(
+    async (notificationId, reply) => {
+      patchThread(notificationId, (thread) => ({
+        ...thread,
+        replies: thread.replies.filter((entry) => entry._id !== reply._id),
+      }));
+      try {
+        await deleteNotificationReply(reply._id);
+        refreshReplySummary(notificationId).catch(console.error);
+        onOfferUndo({
+          label: 'Reply deleted',
+          restore: async () => {
+            await restoreNotificationReply(reply._id);
+            patchThread(notificationId, (thread) => ({ ...thread, replies: mergeReplies(thread.replies, [reply]) }));
+            await refreshReplySummary(notificationId);
+          },
+        });
+      } catch (error) {
+        console.error('deleteOwnReply:', error);
+        patchThread(notificationId, (thread) => ({ ...thread, replies: mergeReplies(thread.replies, [reply]) }));
+        window.alert(error instanceof Error ? error.message : 'Unable to delete');
+      }
+    },
+    [patchThread, refreshReplySummary, onOfferUndo]
+  );
+
+  const editOwnReply = useCallback(
+    async (notificationId, reply, text, mentionCodes, removedAttachmentPaths) => {
+      const trimmedText = text.trim();
+      if (trimmedText === reply.text && removedAttachmentPaths.length === 0) return;
+      const result = await editNotificationReplyText(reply._id, trimmedText, mentionCodes, removedAttachmentPaths);
+      patchThread(notificationId, (thread) => ({
+        ...thread,
+        replies: thread.replies.map((entry) =>
+          entry._id === reply._id
+            ? {
+                ...entry,
+                text: result.text,
+                editedAt: result.editedAt,
+                attachments: result.attachments,
+                mentionNames: result.mentionNames,
+              }
+            : entry
+        ),
+      }));
+    },
+    [patchThread]
+  );
+
+  const toggleStoreAsFeature = (notificationId) => {
+    if (distribution.isStoredAsFeature) {
+      const storedAttachments = distribution.attachments;
+      distribution.discard();
+      appendDraftAttachments(notificationId, storedAttachments);
+      return;
+    }
+    distribution.storeAsFeature(drafts[notificationId]?.attachments ?? []);
+    patchDraft(notificationId, { attachments: [] });
+  };
+
+  const openDraft = openThreadId ? drafts[openThreadId] ?? EMPTY_DRAFT : EMPTY_DRAFT;
+  const canStoreAsFeature =
+    openThreadId !== null &&
+    distribution.storeDistribution !== null &&
+    !distribution.active &&
+    (openDraft.text.trim().length > 0 || openDraft.attachments.length > 0);
+  const isQuickActionVisible = canStoreAsFeature || (openThreadId !== null && distribution.isStoredAsFeature);
+
+  const editPendingReply = (notificationId, pendingId, text, mentionCodes) => {
+    const payload = outgoingPayloadsRef.current[pendingId];
+    if (!payload) return;
+    const trimmedText = text.trim();
+    outgoingPayloadsRef.current[pendingId] = {
+      ...payload,
+      text: trimmedText,
+      mentionCodes: [...new Set([...payload.mentionCodes, ...mentionCodes])],
+    };
+    patchThread(notificationId, (thread) => ({
+      ...thread,
+      replies: thread.replies.map((entry) => (entry._id === pendingId ? { ...entry, text: trimmedText } : entry)),
+    }));
+    deliverReply(pendingId);
+  };
+
+  const editReply = async (notificationId, reply, text, mentionCodes, removedAttachmentPaths) => {
+    if (reply.outgoing) {
+      editPendingReply(notificationId, reply._id, text, mentionCodes);
+      return;
+    }
+    await editOwnReply(notificationId, reply, text, mentionCodes, removedAttachmentPaths);
+  };
+
+  const openReplyMenu = (notificationId, reply, event) => {
+    event.preventDefault();
+    const isManageable = Boolean(currentUserCode) && reply.author?.uniqueCode === currentUserCode && !reply.outgoing;
+    const menuText = resolveReplyShareText(reply);
+    const menuAttachments = reply.attachments ?? [];
+    onOpenTextActions({
+      text: menuText,
+      attachments: menuAttachments,
+      position: { x: event.clientX, y: event.clientY },
+      onForward: () => onBeginForward({ text: menuText, attachments: menuAttachments }),
+      onEdit: isManageable ? () => onRequestEdit({ kind: 'reply', notificationId, reply }) : undefined,
+      onDelete: isManageable
+        ? () => {
+            if (window.confirm('Do you want to delete this?')) deleteOwnReply(notificationId, reply);
+          }
+        : undefined,
+    });
+  };
 
   const buildThreadView = (notificationId) => {
     if (openThreadId !== notificationId) return null;
@@ -484,7 +677,10 @@ export const useNotificationReplies = ({ onReplyCreated, onRepliesViewed, onOpen
       isRecordingPaused: isRecordingHere && voice.isPaused,
       recordingDurationMillis: isRecordingHere ? voice.durationMillis : 0,
       onStartRecording: () => startRecording(notificationId),
-      onSendRecording: () => sendRecording(notificationId),
+      onStopRecording: () => finishRecording(notificationId),
+      recordedVoice: recordedVoices[notificationId] ?? null,
+      onSendRecordedVoice: () => sendRecordedVoice(notificationId),
+      onDiscardRecordedVoice: () => discardRecordedVoice(notificationId),
       onPauseRecording: voice.pauseRecording,
       onResumeRecording: voice.resumeRecording,
       onCancelRecording: cancelRecording,
@@ -525,8 +721,26 @@ export const useNotificationReplies = ({ onReplyCreated, onRepliesViewed, onOpen
         else submitReply(notificationId);
       },
       onToggleReplyLike: (reply) => toggleReplyLike(notificationId, reply),
+      currentUserCode,
+      onStartEditReply: (reply) => onRequestEdit({ kind: 'reply', notificationId, reply }),
+      onOpenReplyMenu: (reply, event) => openReplyMenu(notificationId, reply, event),
+      canStoreAsFeature,
+      isStoredAsFeature: distribution.isStoredAsFeature,
+      onToggleStoreAsFeature: () => toggleStoreAsFeature(notificationId),
+      onOpenReceipts,
+      onOpenLikes,
     };
   };
 
-  return { openThreadId, highlightedReplyId, toggleThread, openThreadAtReply, buildThreadView };
+  return {
+    openThreadId,
+    restoredThreadId,
+    isQuickActionVisible,
+    highlightedReplyId,
+    toggleThread,
+    openThreadAtReply,
+    openRestoredThread,
+    editReply,
+    buildThreadView,
+  };
 };

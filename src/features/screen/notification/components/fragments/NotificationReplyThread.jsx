@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { REPLY_FOCUS_DELAY_MS, REPLY_REVEAL_DELAY_MS } from '../../constants/notification.reply';
+import { useNotificationReplyUnreadAnchor } from '../../hooks/useNotificationReplyUnreadAnchor';
 import { describeReply } from '../../utils/notification.reply.describe';
+import { buildReplyQuickActions } from '../../utils/notification.reply.quick.actions';
+import ComposerQuickActionRow from './ComposerQuickActionRow';
 import { renderComponentIcon } from '@/shared/components/icons/icon.render';
 import ComposerAttachmentStrip from './ComposerAttachmentStrip';
 import ComposerFullTextModal from './ComposerFullTextModal';
@@ -25,6 +28,8 @@ const NotificationReplyThread = ({ view }) => {
     view.featureLinks.length > 0;
   const isSending = draft.isSubmitting || view.isSubmittingDistribution;
   const replyTargetId = view.replyTarget?._id ?? null;
+  const unreadAnchorReplyId = useNotificationReplyUnreadAnchor(view.replies);
+  const unreadReplyCount = view.replies.filter((reply) => !reply.isViewedByMe).length;
 
   useEffect(() => {
     if (!view.highlightedReplyId) return;
@@ -54,6 +59,7 @@ const NotificationReplyThread = ({ view }) => {
           reply={reply}
           isHighlighted={reply._id === view.highlightedReplyId}
           view={view}
+          unreadDividerCount={reply._id === unreadAnchorReplyId ? unreadReplyCount : 0}
         />
       ))}
 
@@ -129,7 +135,9 @@ const NotificationReplyThread = ({ view }) => {
         </div>
       )}
 
-      <div ref={composerRef}>
+      <ComposerQuickActionRow actions={buildReplyQuickActions(view)} />
+
+      <div ref={composerRef} className="features screen notification thread-composer">
         <ReplyComposerBar
           view={view}
           inputRef={replyInputRef}
@@ -163,6 +171,7 @@ const NotificationReplyThread = ({ view }) => {
         isVisible={isFullTextOpen}
         text={draft.text}
         ghostLines={view.distributionGhostLines}
+        mentionNames={draft.mentions.map((mention) => mention.name)}
         selection={view.distributionSelection}
         onChangeText={view.onChangeText}
         onSelectionChange={view.onChangeDistributionSelection}

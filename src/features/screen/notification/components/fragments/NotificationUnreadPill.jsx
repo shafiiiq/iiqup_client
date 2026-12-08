@@ -1,7 +1,7 @@
 import { renderComponentIcon } from '@/shared/components/icons/icon.render';
 
-const NotificationUnreadPill = ({ count, direction, onPress }) => {
-  if (count <= 0) return null;
+const NotificationUnreadPill = ({ summaryText, direction, onPress }) => {
+  if (!summaryText) return null;
 
   const isTop = direction === 'top';
 
@@ -9,7 +9,7 @@ const NotificationUnreadPill = ({ count, direction, onPress }) => {
     <div className={`features screen notification unread-pill-wrap ${direction}`}>
       <button type="button" className="features screen notification unread-pill" onClick={onPress}>
         {renderComponentIcon(isTop ? 'IconlyArrowUp' : 'IconlyArrowDown', 16, 'currentColor')}
-        {`${count} Unread on ${isTop ? 'Top' : 'Bottom'}`}
+        {`${summaryText} on ${isTop ? 'Top' : 'Bottom'}`}
       </button>
     </div>
   );

@@ -1,4 +1,6 @@
-import { useLayoutEffect, useState } from 'react';
+import { useLayoutEffect, useMemo, useState } from 'react';
+import { splitTextByMentions } from '../../utils/notification.mention.utils';
+import MentionHighlightText from './MentionHighlightText';
 import {
   REPLY_INPUT_EXPAND_LINE_COUNT,
   REPLY_INPUT_LINE_HEIGHT,
@@ -14,6 +16,7 @@ const ReplyInputBar = ({
   placeholder,
   isEditable,
   ghostLines,
+  mentionNames,
   selection,
   onChangeText,
   onSelectionChange,
@@ -25,6 +28,9 @@ const ReplyInputBar = ({
   const [contentHeight, setContentHeight] = useState(0);
   const [scrollOffset, setScrollOffset] = useState(0);
   const isExpandable = contentHeight > REPLY_INPUT_LINE_HEIGHT * REPLY_INPUT_EXPAND_LINE_COUNT;
+
+  const mentionSegments = useMemo(() => splitTextByMentions(text, mentionNames), [text, mentionNames]);
+  const isHighlightingMentions = mentionSegments.some((segment) => segment.isMention);
 
   useTextareaSelection({ textareaRef: inputRef, selection, onSelectionApplied });
 
@@ -44,9 +50,16 @@ const ReplyInputBar = ({
           scrollOffset={scrollOffset}
           className="features screen notification ghost-clip compact"
         />
+        {isHighlightingMentions && (
+          <MentionHighlightText
+            segments={mentionSegments}
+            scrollOffset={scrollOffset}
+            className="features screen notification ghost-clip compact mention-layer"
+          />
+        )}
         <textarea
           ref={inputRef}
-          className="features screen notification reply-input"
+          className={`features screen notification reply-input ${isHighlightingMentions ? 'transparent-text' : ''}`.trim()}
           value={text}
           onChange={(event) => onChangeText(event.target.value)}
           onSelect={(event) =>

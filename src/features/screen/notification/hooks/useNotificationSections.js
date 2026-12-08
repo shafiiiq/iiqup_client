@@ -1,28 +1,21 @@
 import { useMemo } from 'react';
+import { formatNotificationDateLabel } from '../utils/notification.date.label';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-const startOfDay = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
-
-const resolveSectionLabel = (activityDate, todayStart) => {
-  const daysAgo = Math.floor((todayStart - startOfDay(new Date(activityDate))) / DAY_MS);
-  if (daysAgo <= 0) return 'Today';
-  if (daysAgo === 1) return 'Yesterday';
-  return 'Earlier';
-};
-
-export const useNotificationSections = (items) =>
+export const useNotificationSections = (items, unreadAnchor) =>
   useMemo(() => {
-    const todayStart = startOfDay(new Date());
     const rows = [];
     let currentLabel = '';
     items.forEach((item) => {
-      const label = resolveSectionLabel(item.lastActivityAt, todayStart);
-      if (label !== currentLabel) {
-        currentLabel = label;
-        rows.push({ rowKind: 'label', id: `label-${label}`, label });
+      const label = formatNotificationDateLabel(item.lastActivityAt);
+      if (currentLabel && label !== currentLabel) {
+        rows.push({ rowKind: 'label', id: `label-${currentLabel}`, label: currentLabel });
       }
+      currentLabel = label;
       rows.push({ rowKind: 'item', id: item._id, item });
+      if (unreadAnchor && item._id === unreadAnchor.notificationId) {
+        rows.push({ rowKind: 'unreadDivider', id: 'unread-divider', count: unreadAnchor.count });
+      }
     });
+    if (currentLabel) rows.push({ rowKind: 'label', id: `label-${currentLabel}`, label: currentLabel });
     return rows;
-  }, [items]);
+  }, [items, unreadAnchor]);

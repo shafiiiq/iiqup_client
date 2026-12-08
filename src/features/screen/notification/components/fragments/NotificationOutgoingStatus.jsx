@@ -2,7 +2,7 @@ import { useNowTicker } from '../../hooks/useNowTicker';
 import { formatRemainingTime } from '../../utils/notification.outgoing.utils';
 import { renderComponentIcon } from '@/shared/components/icons/icon.render';
 
-const NotificationOutgoingStatus = ({ outgoing, onRetry, onDiscard }) => {
+const NotificationOutgoingStatus = ({ outgoing, onRetry, onDiscard, onEdit }) => {
   const isUploading = outgoing.status === 'sending' && outgoing.hasFiles;
   const now = useNowTicker(isUploading);
   const percent = Math.round(Math.min(1, Math.max(0, outgoing.progress)) * 100);
@@ -22,6 +22,11 @@ const NotificationOutgoingStatus = ({ outgoing, onRetry, onDiscard }) => {
         <span className="features screen notification outgoing-failed-text">
           {outgoing.errorMessage || 'Failed to send'}
         </span>
+        {onEdit && (
+          <button type="button" className="features screen notification text-button" onClick={onEdit}>
+            Edit
+          </button>
+        )}
         <button type="button" className="features screen notification text-button" onClick={onRetry}>
           Retry
         </button>

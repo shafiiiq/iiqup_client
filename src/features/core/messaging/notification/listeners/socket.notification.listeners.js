@@ -31,7 +31,15 @@ const handleNotificationTyping = (payload) => {
 };
 
 const handleNotificationActivity = (payload) => {
-  notificationFeed.publish({ notificationId: payload.notificationId ?? null, replyId: payload.replyId ?? null });
+  notificationFeed.publish({
+    notificationId: payload.notificationId ?? null,
+    replyId: payload.replyId ?? null,
+    activityType: payload.activityType ?? null,
+  });
+};
+
+const handleComplaintUpdate = () => {
+  fetchDocumentUnseen().catch(console.error);
 };
 
 export const removeSocketNotificationListeners = () => {
@@ -46,5 +54,6 @@ export const registerSocketNotificationListeners = () => {
     socketService.on('notification_counts', handleNotificationCounts),
     socketService.on('notification_typing', handleNotificationTyping),
     socketService.on('notification_activity', handleNotificationActivity),
+    socketService.on('complaint_update', handleComplaintUpdate),
   ];
 };

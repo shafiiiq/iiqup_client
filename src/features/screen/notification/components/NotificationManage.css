@@ -1,0 +1,122 @@
+.features.screen.notification.mention-highlight {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.features.screen.notification.unread-divider-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 8px 0;
+}
+
+.features.screen.notification.unread-divider-pill {
+  padding: 6px 16px;
+  border-radius: var(--radius-4xl);
+  background: var(--bg-quaternary);
+  color: var(--color-primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.features.screen.notification.like-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.features.screen.notification.receipt-row {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-end;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.features.screen.notification.receipt-avatar-stack {
+  display: inline-flex;
+  align-items: center;
+}
+
+.features.screen.notification.receipt-avatar-slot.overlap {
+  margin-left: -6px;
+}
+
+.features.screen.notification.receipt-avatar {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--bg-card);
+}
+
+.features.screen.notification.receipt-avatar.fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-quaternary);
+}
+
+.features.screen.notification.receipt-tick.read {
+  color: var(--color-primary);
+}
+
+.features.screen.notification.undo-bar {
+  position: fixed;
+  top: 96px;
+  left: 50%;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 20px;
+  border: 1px solid var(--color-primary-700);
+  border-radius: var(--radius-4xl);
+  background: var(--bg-sidebar);
+  box-shadow: var(--shadow-xl);
+  color: var(--text-color);
+  transform: translateX(-50%);
+}
+
+.features.screen.notification.edit-textarea {
+  min-height: 160px;
+  padding: 14px 18px;
+  border: var(--border-teritiary-solid-1);
+  border-radius: var(--radius-2xl);
+  corner-shape: squircle;
+  background: var(--bg-menu);
+  color: var(--text-color);
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+  resize: vertical;
+  outline: none;
+}
+
+.features.screen.notification.edit-attachment-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.features.screen.notification.edit-attachment-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-4xl);
+  background: var(--bg-quaternary);
+  font-size: 14px;
+}
+
+.features.screen.notification.edit-attachment-chip button {
+  display: inline-flex;
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}

@@ -109,7 +109,6 @@
   border-color: var(--color-primary-700);
 }
 
-.features.screen.notification.feed,
 .features.screen.notification.summary-list {
   display: flex;
   flex-direction: column;

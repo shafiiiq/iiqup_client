@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  CATEGORY_COMPLETION_PATTERN,
   CATEGORY_SEARCH_DELAY_MS,
   CATEGORY_TRIGGER_PATTERN,
   DISTRIBUTION_TRIGGER_PATTERN,
   FEATURE_TRIGGER_PATTERN,
   MESSAGE_RECORDING_KEY,
 } from '../constants/notification.composer';
+import { notificationDraftStore } from '../drafts/notification.draft.store';
 import {
   fetchAttachmentFeatures,
   fetchCategorySuggestions,
@@ -16,33 +16,41 @@ import { assertDistributionInput } from '../services/notification.distribution.v
 import { withNewCategoryEntry } from '../utils/notification.category.suggestion';
 import { hasComposerDraftContent } from '../utils/notification.composer.draft';
 import { removeTrailingTrigger } from '../utils/notification.composer.triggers';
+import { applyIncrementAutoFill } from '../utils/notification.distribution.autofill';
 import {
   appendNewlyActiveFieldLines,
   buildDistributionGhostLines,
   buildDistributionTemplate,
+  buildDistributionText,
   hasIntactFieldLabels,
+  parseDistributionValues,
 } from '../utils/notification.distribution.fields';
 import { buildFileKey, pickFiles } from '../utils/notification.file.picker';
-import { extractMentionedCodes, replaceTrailingMention } from '../utils/notification.mention.utils';
+import {
+  extractMentionedCodes,
+  extractMentionedNames,
+  replaceTrailingMention,
+} from '../utils/notification.mention.utils';
 import { useDistributionFieldSuggestions } from './useDistributionFieldSuggestions';
 import { useDistributionSelectionLock } from './useDistributionSelectionLock';
 import { useMentionSearch } from './useMentionSearch';
 import { useVoiceRecorder } from './useVoiceRecorder';
 
-export const useNotificationComposer = ({ onQueueMessage }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [text, setText] = useState('');
-  const [suspendedText, setSuspendedText] = useState('');
+export const useNotificationComposer = ({ onQueueMessage, defaultCategoryLabel, defaultCategoryKey, draftKey }) => {
+  const restoredDraft = useRef(notificationDraftStore.readComposer(draftKey)).current;
+  const [text, setText] = useState(restoredDraft?.text ?? '');
+  const [suspendedText, setSuspendedText] = useState(restoredDraft?.suspendedText ?? '');
   const [distributions, setDistributions] = useState([]);
-  const [activeDistribution, setActiveDistribution] = useState(null);
-  const [categoryLabel, setCategoryLabel] = useState(null);
+  const [activeDistribution, setActiveDistribution] = useState(restoredDraft?.activeDistribution ?? null);
+  const [isStoredAsFeature, setIsStoredAsFeature] = useState(restoredDraft?.isStoredAsFeature ?? false);
   const [categorySuggestions, setCategorySuggestions] = useState([]);
   const [features, setFeatures] = useState([]);
   const [pickerFeature, setPickerFeature] = useState(null);
-  const [featureLinks, setFeatureLinks] = useState([]);
-  const [attachments, setAttachments] = useState([]);
-  const [mediaFiles, setMediaFiles] = useState({});
-  const [mentions, setMentions] = useState([]);
+  const [featureLinks, setFeatureLinks] = useState(restoredDraft?.featureLinks ?? []);
+  const [attachments, setAttachments] = useState(restoredDraft?.attachments ?? []);
+  const [recordedVoice, setRecordedVoice] = useState(null);
+  const [mediaFiles, setMediaFiles] = useState(restoredDraft?.mediaFiles ?? {});
+  const [mentions, setMentions] = useState(restoredDraft?.mentions ?? []);
   const [recordingFieldKey, setRecordingFieldKey] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState(null);
@@ -58,10 +66,26 @@ export const useNotificationComposer = ({ onQueueMessage }) => {
     distribution: activeDistribution,
     latestTextRef,
   });
+  const activeDistributionRef = useRef(activeDistribution);
+  activeDistributionRef.current = activeDistribution;
 
   useEffect(() => {
     latestTextRef.current = text;
   }, [text]);
+
+  useEffect(() => {
+    let isCancelled = false;
+    Promise.allSettled([fetchDistributions(), fetchAttachmentFeatures()]).then(
+      ([distributionResult, featureResult]) => {
+        if (isCancelled) return;
+        if (distributionResult.status === 'fulfilled') setDistributions(distributionResult.value);
+        if (featureResult.status === 'fulfilled') setFeatures(featureResult.value);
+      }
+    );
+    return () => {
+      isCancelled = true;
+    };
+  }, []);
 
   const selectFieldSuggestion = useCallback(
     (suggestion) => setText(distributionFieldSuggestions.apply(suggestion)),
@@ -82,10 +106,10 @@ export const useNotificationComposer = ({ onQueueMessage }) => {
   }, [text, activeDistribution, distributions]);
 
   const categoryQuery = useMemo(() => {
-    if (activeDistribution || categoryLabel) return null;
+    if (activeDistribution) return null;
     const match = CATEGORY_TRIGGER_PATTERN.exec(text);
     return match ? match[2] : null;
-  }, [text, activeDistribution, categoryLabel]);
+  }, [text, activeDistribution]);
 
   useEffect(() => {
     if (categoryQuery === null) {
@@ -124,22 +148,42 @@ export const useNotificationComposer = ({ onQueueMessage }) => {
   const hasDraft = hasComposerDraftContent({
     text,
     distribution: activeDistribution,
-    categoryLabel,
-    attachmentCount: attachments.length,
+    attachmentCount: attachments.length + (recordedVoice ? 1 : 0),
     mediaFileCount: Object.keys(mediaFiles).length,
     featureLinkCount: featureLinks.length,
     suspendedText,
   });
 
+  const mentionNames = useMemo(() => mentions.map((mention) => mention.name), [mentions]);
+  const hasCategory = defaultCategoryLabel !== null;
+  const storeDistribution = useMemo(
+    () => (defaultCategoryKey ? distributions.find((candidate) => candidate.key === defaultCategoryKey) ?? null : null),
+    [defaultCategoryKey, distributions]
+  );
+
+  useEffect(() => {
+    notificationDraftStore.writeComposer(draftKey, {
+      text,
+      suspendedText,
+      activeDistribution,
+      isStoredAsFeature,
+      featureLinks,
+      attachments,
+      mediaFiles,
+      mentions,
+    });
+  }, [draftKey, text, suspendedText, activeDistribution, isStoredAsFeature, featureLinks, attachments, mediaFiles, mentions]);
+
   const reset = useCallback(() => {
     setText('');
     setSuspendedText('');
     setActiveDistribution(null);
-    setCategoryLabel(null);
+    setIsStoredAsFeature(false);
     setCategorySuggestions([]);
     setPickerFeature(null);
     setFeatureLinks([]);
     setAttachments([]);
+    setRecordedVoice(null);
     setMediaFiles({});
     setMentions([]);
     cancelMentionSearch();
@@ -149,63 +193,52 @@ export const useNotificationComposer = ({ onQueueMessage }) => {
     setErrorMessage(null);
   }, [cancelMentionSearch, setSelection]);
 
-  const open = useCallback(async () => {
-    setIsOpen(true);
-    const [distributionResult, featureResult] = await Promise.allSettled([
-      fetchDistributions(),
-      fetchAttachmentFeatures(),
-    ]);
-    if (distributionResult.status === 'fulfilled') setDistributions(distributionResult.value);
-    else console.error('fetchDistributions:', distributionResult.reason);
-    if (featureResult.status === 'fulfilled') setFeatures(featureResult.value);
-    else console.error('fetchAttachmentFeatures:', featureResult.reason);
-  }, []);
-
-  const close = useCallback(async () => {
-    if (recordingFieldKey) {
-      await voice.cancelRecording().catch(console.error);
-      setRecordingFieldKey(null);
-    }
-    cancelMentionSearch();
-    if (!hasDraft) reset();
-    setSelection(null);
-    setIsOpen(false);
-  }, [recordingFieldKey, voice, hasDraft, reset, cancelMentionSearch, setSelection]);
-
   const changeText = useCallback(
     (nextText) => {
       setErrorMessage(null);
       if (activeDistribution) {
         const currentText = latestTextRef.current;
         if (!hasIntactFieldLabels(currentText, nextText, activeDistribution.fields)) return;
-        const transformedText = appendNewlyActiveFieldLines(currentText, nextText, activeDistribution.fields);
+        const transformedText = applyIncrementAutoFill(
+          currentText,
+          appendNewlyActiveFieldLines(currentText, nextText, activeDistribution.fields),
+          activeDistribution.fields
+        );
         latestTextRef.current = transformedText;
         setSelection(null);
         setText(transformedText);
         return;
       }
-      const categoryMatch = !categoryLabel ? CATEGORY_COMPLETION_PATTERN.exec(nextText) : null;
-      if (categoryMatch) {
-        const remainingText = nextText.replace(CATEGORY_COMPLETION_PATTERN, '$1');
-        setCategoryLabel(categoryMatch[2]);
-        setText(remainingText);
-        setCategorySuggestions([]);
-        searchMentions(remainingText);
-        return;
-      }
+      latestTextRef.current = nextText;
       setText(nextText);
       searchMentions(nextText);
     },
-    [activeDistribution, categoryLabel, searchMentions, setSelection]
+    [activeDistribution, searchMentions, setSelection]
   );
 
-  const selectCategory = useCallback((suggestion) => {
-    setCategoryLabel(suggestion.label);
-    setText((previousText) => removeTrailingTrigger(previousText, CATEGORY_TRIGGER_PATTERN));
+  const clearCategoryTrigger = useCallback(() => {
+    const nextText = removeTrailingTrigger(latestTextRef.current, CATEGORY_TRIGGER_PATTERN);
+    latestTextRef.current = nextText;
+    setText(nextText);
     setCategorySuggestions([]);
   }, []);
 
-  const clearCategory = useCallback(() => setCategoryLabel(null), []);
+  const transferDraftTo = useCallback(
+    (targetDraftKey) => {
+      notificationDraftStore.writeComposer(targetDraftKey, {
+        text: removeTrailingTrigger(latestTextRef.current, CATEGORY_TRIGGER_PATTERN),
+        suspendedText: '',
+        activeDistribution: null,
+        isStoredAsFeature: false,
+        featureLinks,
+        attachments,
+        mediaFiles: {},
+        mentions,
+      });
+      reset();
+    },
+    [featureLinks, attachments, mentions, reset]
+  );
 
   const selectMention = useCallback(
     (candidate) => {
@@ -225,6 +258,7 @@ export const useNotificationComposer = ({ onQueueMessage }) => {
       const template = buildDistributionTemplate(distribution.fields);
       setSuspendedText(removeTrailingTrigger(latestTextRef.current, DISTRIBUTION_TRIGGER_PATTERN));
       setActiveDistribution(distribution);
+      setIsStoredAsFeature(false);
       setCategorySuggestions([]);
       setText(template.text);
       setMediaFiles({});
@@ -236,11 +270,41 @@ export const useNotificationComposer = ({ onQueueMessage }) => {
 
   const clearDistribution = useCallback(() => {
     setActiveDistribution(null);
+    setIsStoredAsFeature(false);
     setText(suspendedText);
     setSuspendedText('');
     setMediaFiles({});
     setSelection(null);
   }, [suspendedText, setSelection]);
+
+  const storeAsFeature = useCallback(() => {
+    if (!storeDistribution || activeDistributionRef.current) return;
+    const template = buildDistributionTemplate(storeDistribution.fields);
+    const values = parseDistributionValues(template.text, storeDistribution.fields);
+    const textareaField = storeDistribution.fields.find((field) => field.type === 'textarea');
+    if (textareaField) values[textareaField.key] = latestTextRef.current;
+    setSuspendedText(latestTextRef.current);
+    setActiveDistribution(storeDistribution);
+    setIsStoredAsFeature(true);
+    setCategorySuggestions([]);
+    setMediaFiles({});
+    cancelMentionSearch();
+    setText(buildDistributionText(storeDistribution.fields, values));
+    setSelection({ start: template.cursor, end: template.cursor });
+  }, [storeDistribution, cancelMentionSearch, setSelection]);
+
+  const toggleStoreAsFeature = useCallback(() => {
+    if (isStoredAsFeature) clearDistribution();
+    else storeAsFeature();
+  }, [isStoredAsFeature, clearDistribution, storeAsFeature]);
+
+  const insertTrigger = useCallback((trigger) => {
+    setText((previousText) => `${previousText}${previousText.length > 0 && !/\s$/.test(previousText) ? ' ' : ''}${trigger}`);
+  }, []);
+
+  const startNewCategory = useCallback(() => insertTrigger('/'), [insertTrigger]);
+
+  const startNewFeature = useCallback(() => insertTrigger('//'), [insertTrigger]);
 
   const selectFeature = useCallback((feature) => {
     setText((previousText) => previousText.replace(/(^|\s)#[^\s#]*$/, '$1'));
@@ -295,9 +359,11 @@ export const useNotificationComposer = ({ onQueueMessage }) => {
   );
 
   const toggleMessageRecording = useCallback(
-    () => recordInto(MESSAGE_RECORDING_KEY, (file) => setAttachments((previousFiles) => [...previousFiles, file])),
+    () => recordInto(MESSAGE_RECORDING_KEY, (file) => setRecordedVoice(file)),
     [recordInto]
   );
+
+  const discardRecordedVoice = useCallback(() => setRecordedVoice(null), []);
 
   const removeMedia = useCallback((fieldKey) => {
     setMediaFiles((previousFiles) => {
@@ -322,17 +388,20 @@ export const useNotificationComposer = ({ onQueueMessage }) => {
 
   const queueFreeMessage = () => {
     const message = text.trim();
-    if (!message && attachments.length === 0 && featureLinks.length === 0) {
+    const messageFiles = recordedVoice ? [...attachments, recordedVoice] : attachments;
+    if (!message && messageFiles.length === 0 && featureLinks.length === 0) {
       throw new Error('Type a message or attach a file');
     }
     const mentionedCodes = extractMentionedCodes(message, mentions);
-    if (mentionedCodes.length === 0 && !categoryLabel) throw new Error('Mention someone with @ to send a message');
+    if (mentionedCodes.length === 0 && !hasCategory) throw new Error('Mention someone with @ to send a message');
 
     onQueueMessage({
       text: message,
       mentionCodes: mentionedCodes,
-      categoryLabel,
-      files: attachments,
+      mentionNames: extractMentionedNames(message, mentions),
+      categoryLabel: defaultCategoryLabel,
+      categoryKey: defaultCategoryKey,
+      files: messageFiles,
       featureLinks,
     });
   };
@@ -343,7 +412,9 @@ export const useNotificationComposer = ({ onQueueMessage }) => {
     onQueueMessage({
       text: '',
       mentionCodes: [],
+      mentionNames: [],
       categoryLabel: null,
+      categoryKey: distribution.key,
       files: [...Object.values(mediaFiles), ...distributionAttachments],
       featureLinks: [],
       distribution: { definition: distribution, text, mediaFiles, attachments: distributionAttachments },
@@ -358,18 +429,17 @@ export const useNotificationComposer = ({ onQueueMessage }) => {
       if (activeDistribution) {
         queueDistribution(activeDistribution);
         setActiveDistribution(null);
-        setText(suspendedText);
+        setText(isStoredAsFeature ? '' : suspendedText);
         setSuspendedText('');
+        setIsStoredAsFeature(false);
         setMediaFiles({});
         setSelection(null);
         if (activeDistribution.allowsAttachments) setAttachments([]);
         setIsSubmitting(false);
-        setIsOpen(false);
         return;
       }
       queueFreeMessage();
       reset();
-      setIsOpen(false);
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Something went wrong');
       setIsSubmitting(false);
@@ -377,35 +447,40 @@ export const useNotificationComposer = ({ onQueueMessage }) => {
   };
 
   return {
-    isOpen,
     text,
     selection,
     activeDistribution,
-    categoryLabel,
     distributionSuggestions,
     fieldSuggestions: distributionFieldSuggestions.suggestions,
     distributionGhostLines: activeDistribution ? buildDistributionGhostLines(activeDistribution.fields, text) : [],
     selectFieldSuggestion,
     categorySuggestions,
+    isCategoryPickerOpen: categoryQuery !== null,
     featureSuggestions,
     pickerFeature,
     featureLinks,
     mentionSuggestions: pickerFeature ? [] : rawMentionSuggestions,
+    mentionNames,
     attachments,
+    recordedVoice,
     mediaFiles,
     recordingFieldKey,
     recordingDurationMillis: voice.durationMillis,
     isSubmitting,
     errorMessage,
     hasDraft,
-    open,
-    close,
+    hasCategory,
+    storeDistribution,
+    isStoredAsFeature,
+    toggleStoreAsFeature,
+    startNewCategory,
+    startNewFeature,
     changeText,
     changeSelection,
     clearSelection,
     selectMention,
-    selectCategory,
-    clearCategory,
+    clearCategoryTrigger,
+    transferDraftTo,
     selectDistribution,
     clearDistribution,
     selectFeature,
@@ -415,6 +490,7 @@ export const useNotificationComposer = ({ onQueueMessage }) => {
     pickMedia,
     toggleAudioRecording,
     toggleMessageRecording,
+    discardRecordedVoice,
     pickMessageMedia,
     pickMessageDocument,
     removeAttachment,

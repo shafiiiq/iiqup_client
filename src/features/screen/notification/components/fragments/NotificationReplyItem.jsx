@@ -2,17 +2,23 @@ import { formatNotificationTime } from '../../utils/notification.time.format';
 import { renderComponentIcon } from '@/shared/components/icons/icon.render';
 import NotificationAttachments from './NotificationAttachments';
 import NotificationAvatar from './NotificationAvatar';
+import NotificationExpandableText from './NotificationExpandableText';
 import NotificationFeatureLinkCards from './NotificationFeatureLinkCards';
 import NotificationOutgoingStatus from './NotificationOutgoingStatus';
+import NotificationReceiptIndicator from './NotificationReceiptIndicator';
+import NotificationReplyUnreadDivider from './NotificationReplyUnreadDivider';
 
-const NotificationReplyItem = ({ reply, isHighlighted, view }) => {
+const NotificationReplyItem = ({ reply, isHighlighted, view, unreadDividerCount }) => {
   const authorName = reply.author?.name || 'Unknown user';
 
   return (
     <div
       data-reply-id={reply._id}
       className={`features screen notification reply ${isHighlighted ? 'highlighted' : ''}`.trim()}
+      onContextMenu={(event) => view.onOpenReplyMenu(reply, event)}
     >
+      {unreadDividerCount > 0 && <NotificationReplyUnreadDivider count={unreadDividerCount} />}
+
       <div className="features screen notification reply-header">
         <div className="features screen notification reply-author">
           <NotificationAvatar profilePicPath={reply.author?.profilePicPath} isCompact />
@@ -39,7 +45,13 @@ const NotificationReplyItem = ({ reply, isHighlighted, view }) => {
           Mentioned you
         </span>
       )}
-      {reply.text && <p className="features screen notification reply-text">{reply.text}</p>}
+      {reply.text && (
+        <NotificationExpandableText
+          text={`${reply.text}${reply.editedAt ? ' (edited)' : ''}`}
+          mentionNames={reply.mentionNames}
+          className="features screen notification reply-text"
+        />
+      )}
       <NotificationAttachments attachments={reply.attachments ?? []} />
       <NotificationFeatureLinkCards links={reply.featureLinks ?? []} onPress={view.onPressFeatureLink} />
 
@@ -48,20 +60,45 @@ const NotificationReplyItem = ({ reply, isHighlighted, view }) => {
           outgoing={reply.outgoing}
           onRetry={() => view.onRetryOutgoing(reply)}
           onDiscard={() => view.onDiscardOutgoing(reply)}
+          onEdit={() => view.onStartEditReply(reply)}
         />
       ) : (
         <div className="features screen notification reply-actions">
-          <button type="button" className="features screen notification reaction" onClick={() => view.onToggleReplyLike(reply)}>
-            <span className={`features screen notification like-icon ${reply.likedByMe ? 'liked' : ''}`.trim()}>
-              {renderComponentIcon(reply.likedByMe ? 'IconlyHeartFilled' : 'IconlyHeart', 18, 'currentColor')}
-            </span>
-            {reply.likeCount > 0 && <span>{reply.likeCount}</span>}
-          </button>
+          <span className="features screen notification like-group">
+            <button type="button" className="features screen notification reaction" onClick={() => view.onToggleReplyLike(reply)}>
+              <span className={`features screen notification like-icon ${reply.likedByMe ? 'liked' : ''}`.trim()}>
+                {renderComponentIcon(reply.likedByMe ? 'IconlyHeartFilled' : 'IconlyHeart', 18, 'currentColor')}
+              </span>
+            </button>
+            {reply.likeCount > 0 && (
+              <button
+                type="button"
+                className="features screen notification reaction"
+                onClick={() => view.onOpenLikes({ kind: 'reply', id: reply._id })}
+              >
+                {reply.likeCount}
+              </button>
+            )}
+          </span>
           <button type="button" className="features screen notification reaction" onClick={() => view.onReplyToReply(reply)}>
             {renderComponentIcon('IconlyReply', 18, 'currentColor')}
             <span>Reply</span>
           </button>
+          <button
+            type="button"
+            className="features screen notification reaction"
+            onClick={(event) => view.onOpenReplyMenu(reply, event)}
+          >
+            •••
+          </button>
         </div>
+      )}
+
+      {!reply.outgoing && reply.receipts && (
+        <NotificationReceiptIndicator
+          receipts={reply.receipts}
+          onPress={() => view.onOpenReceipts({ kind: 'reply', id: reply._id })}
+        />
       )}
     </div>
   );
