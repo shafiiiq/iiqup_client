@@ -10,6 +10,8 @@ import { SEARCH_SOURCES } from '@/shared/search/search.constant';
 import useDocumentTaskUpdates from '@/features/core/network/socket/useDocumentTaskUpdates';
 import useSignAllDocuments from '@/features/core/messaging/signature/hooks/useSignAllDocuments';
 import { PURCHASE_ORDER_SIGNATURE_SOURCE_KEY } from '@/features/screen/commercials/purchase/report/constants/purchase.order.report.constant';
+import useSendDocumentEmail from '@/features/core/document/email/hooks/useSendDocumentEmail';
+import { sendPurchaseOrderToSupplier } from '../api/purchase.order.list.email.api';
 
 const usePurchaseOrderList = ({ purchaseOrderOfSpecificEquipment } = {}) => {
     const navigate = useNavigate();
@@ -92,6 +94,17 @@ const usePurchaseOrderList = ({ purchaseOrderOfSpecificEquipment } = {}) => {
         documentIds: pendingSignatures.map((pendingSignature) => pendingSignature.purchaseorderRef),
         onCompleted: refreshSilently,
     });
+
+    const emailFlow = useSendDocumentEmail({
+        resolveSavedEmails: (purchaseorder) => purchaseorder.vendorMail || [],
+        sendEmail: ({ documentRecord, emails }) => sendPurchaseOrderToSupplier({ purchaseOrder: documentRecord, emails }),
+        onSent: refreshSilently,
+    });
+
+    const handleOpenEmailModal = (event, purchaseorder) => {
+        event.stopPropagation();
+        emailFlow.openEmailModal(purchaseorder);
+    };
 
     const getRowClass = (purchaseorder) => {
         const { pmSigned, managerSigned, accountsSigned, ceoSigned } = purchaseorder;
@@ -428,6 +441,8 @@ const usePurchaseOrderList = ({ purchaseOrderOfSpecificEquipment } = {}) => {
         registerExpandControls,
         toggleExpandRow,
         signAll,
+        emailFlow,
+        handleOpenEmailModal,
     };
 };
 

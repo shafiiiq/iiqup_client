@@ -13,8 +13,6 @@ export const SHARED_BTN = {
 export const STATUS_LABELS = {
   draft: { label: 'Draft', background: 'var(--hover-bg)', color: 'var(--text-color)' },
   sent: { label: 'Sent', background: '#3cbe15', color: '#ffffff' },
-  yes: { label: 'Yes', background: '#20620c', color: '#ffffff' },
-  no: { label: 'No', background: '#681111', color: '#ffffff' },
 };
 
 export const SIGNATURE_STATUS_LABELS = {
@@ -31,6 +29,7 @@ export const STATS_GRANULARITIES = [
     { key: 'allYears', label: 'By Year' },
 ];
 export const DEFAULT_STATS_GRANULARITY = 'month';
+export const QUOTATION_MAILBOX_SOURCE_KEY = 'quotation';
 export const QUOTATION_TAB_ITEMS = [
   { key: 'quotation', label: 'Quotation', children: [{ key: 'all', label: 'All' }] },
   { key: 'statistics', label: 'Statistics', children: [

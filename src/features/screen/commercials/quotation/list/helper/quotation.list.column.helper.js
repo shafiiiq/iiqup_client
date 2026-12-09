@@ -2,7 +2,7 @@ import Button from '@/shared/components/widgets/button/Button';
 import { stripHtml } from '@/shared/components/widgets/input/richText';
 import { SHARED_BTN, STATUS_LABELS, SIGNATURE_STATUS_LABELS } from '../constants/quotation.list.constant';
 
-export const buildQuotationTableColumns = ({ handleViewQuotation, handleDeleteClick, handleAmendment, handleDuplicate, handleEdit, toggleExpandRow }) => [
+export const buildQuotationTableColumns = ({ handleViewQuotation, handleDeleteClick, handleAmendment, handleDuplicate, handleEdit, handleOpenEmailModal, toggleExpandRow }) => [
   { key: 'expand', header: '', expand: true },
   { key: 'quotationRef', header: 'Quotation Ref', render: (q) => q.quotationRef },
   { key: 'date', header: 'Date', render: (q) => q.date },
@@ -61,22 +61,31 @@ export const buildQuotationTableColumns = ({ handleViewQuotation, handleDeleteCl
   {
     key: 'emailed',
     header: 'Emailed',
-    progress: true,
     headerCenter: true,
     dataCenter: true,
-    render: (q) => (q.supplierEmailedAt ? STATUS_LABELS.yes : STATUS_LABELS.no),
+    render: (q) =>
+      q.supplierEmailedAt ? (
+        'Sent'
+      ) : (
+        <Button
+          {...SHARED_BTN}
+          text="Send Email"
+          componentIconLeft="IconlyMessage"
+          textColor="white-200"
+          onClick={(e) => handleOpenEmailModal(e, q)}
+          colorScheme="yellow-800"
+          font="sm"
+        />
+      ),
   },
   {
     key: 'amended',
     header: 'Amended',
     headerCenter: true,
     dataCenter: true,
-    progress: true,
     render: (q) => {
       const count = q.amendments?.length || 0;
-      return count > 0
-        ? { ...STATUS_LABELS.yes, label: `${count} ${count === 1 ? 'time' : 'times'}` }
-        : STATUS_LABELS.no;
+      return count > 0 ? `${count} ${count === 1 ? 'time' : 'times'}` : 'No';
     },
   },
   { key: 'totalAmount', header: 'Total Amount', render: (q) => (q.totalAmount ?? 0).toFixed(2) },
@@ -152,7 +161,7 @@ export const buildQuotationTableColumns = ({ handleViewQuotation, handleDeleteCl
           colorScheme="yellow-800"
           iconColor="warning-300"
           padding='0'
-          />
+        />
       </>
     ),
   },

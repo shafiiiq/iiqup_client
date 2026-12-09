@@ -14,6 +14,7 @@ import Tabs from '@/shared/components/widgets/tabs/Tabs';
 import HireOrderStats from './fragments/HireOrderStats';
 import SignAllModals from '@/features/core/messaging/signature/components/SignAllModals';
 import useMyDocumentDraft from '@/features/core/document/draft/hooks/useMyDocumentDraft';
+import DocumentMailFlowModals from '@/features/core/document/email/components/DocumentMailFlowModals';
 
 function HireOrderList() {
   const {
@@ -40,6 +41,8 @@ function HireOrderList() {
     handleDeleteClick,
     handleAmendment,
     handleDuplicate,
+    emailFlow,
+    handleOpenEmailModal,
     confirmDelete,
     cancelDelete,
     closeStatusModal,
@@ -73,6 +76,7 @@ function HireOrderList() {
     handleDeleteClick,
     handleAmendment,
     handleDuplicate,
+    handleOpenEmailModal,
     toggleExpandRow,
   });
 
@@ -215,6 +219,14 @@ function HireOrderList() {
       />
 
       <SignAllModals flow={signAll} entityLabel="hire order" />
+
+      <DocumentMailFlowModals
+        flow={emailFlow}
+        title="Send to Supplier"
+        message="Enter recipient email addresses. Add more than one if needed."
+        fieldLabel="Recipient Emails (comma-separated)"
+        fieldPlaceholder="vendor@example.com, other@example.com"
+      />
 
       <Toast
         isOpen={sigToast.show}

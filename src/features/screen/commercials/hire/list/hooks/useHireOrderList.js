@@ -2,13 +2,15 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSearch } from '@/shared/context/SearchContext';
 import { deleteHireOrder, fetchHireOrderList, fetchPendingSignatures } from '../api/hire.order.list.api';
-import { DEFAULT_FILTERS, SIGNED_WORKFLOW_STATUSES, STATS_TAB } from '../constants/hire.order.list.constant';
+import { DEFAULT_FILTERS, SIGNED_WORKFLOW_STATUSES, STATS_TAB, HIRE_ORDER_MAILBOX_SOURCE_KEY } from '../constants/hire.order.list.constant';
 import { apiRequest } from '@/features/core/network/api/api.request';
 import { buildSearchUrl, extractSearchResult } from '@/shared/search/search.util';
 import { SEARCH_SOURCES } from '@/shared/search/search.constant';
 import useDocumentTaskUpdates from '@/features/core/network/socket/useDocumentTaskUpdates';
 import useSignAllDocuments from '@/features/core/messaging/signature/hooks/useSignAllDocuments';
 import { HIRE_ORDER_SIGNATURE_SOURCE_KEY } from '@/features/screen/commercials/hire/report/constants/hire.order.report.constant';
+import useDocumentMailFlow from '@/features/core/document/email/hooks/useDocumentMailFlow';
+import { sendHireOrderToSupplier } from '../api/hire.order.list.email.api';
 
 const useHireOrderList = () => {
   const navigate = useNavigate();
@@ -88,6 +90,19 @@ const useHireOrderList = () => {
     documentIds: pendingSignatures.map((pendingSignature) => pendingSignature.hireOrderRef),
     onCompleted: refreshSilently,
   });
+
+  const emailFlow = useDocumentMailFlow({
+    sourceKey: HIRE_ORDER_MAILBOX_SOURCE_KEY,
+    resolveDocumentId: (hireOrder) => hireOrder.hireOrderRef,
+    resolveSavedEmails: (hireOrder) => hireOrder.vendorMail || [],
+    sendEmail: ({ documentRecord, emails }) => sendHireOrderToSupplier({ hireOrder: documentRecord, emails }),
+    onSent: refreshSilently,
+  });
+
+  const handleOpenEmailModal = (event, hireOrder) => {
+    event.stopPropagation();
+    emailFlow.openMailFlow(hireOrder);
+  };
 
   const getRowClass = (hireOrder) => {
     const { supervisorSigned, preparedBySigned, pmSigned, managerSigned, accountsSigned, ceoSigned } = hireOrder;
@@ -373,6 +388,8 @@ const useHireOrderList = () => {
     registerExpandControls,
     toggleExpandRow,
     signAll,
+    emailFlow,
+    handleOpenEmailModal,
     activeView,
     statsTab,
     handleTabSelect

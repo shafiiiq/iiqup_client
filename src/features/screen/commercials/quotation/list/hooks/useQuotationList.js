@@ -5,7 +5,9 @@ import { fetchQuotations, deleteQuotation, fetchPendingQuotationSignatures } fro
 import useDocumentTaskUpdates from '@/features/core/network/socket/useDocumentTaskUpdates';
 import useSignAllDocuments from '@/features/core/messaging/signature/hooks/useSignAllDocuments';
 import { QUOTATION_SIGNATURE_SOURCE_KEY } from '@/features/screen/commercials/quotation/report/constants/quotation.report.constant';
-import { STATS_TAB } from '../constants/quotation.list.constant';
+import useDocumentMailFlow from '@/features/core/document/email/hooks/useDocumentMailFlow';
+import { sendQuotationToSupplier } from '../api/quotation.list.email.api';
+import { STATS_TAB, QUOTATION_MAILBOX_SOURCE_KEY } from '../constants/quotation.list.constant';
 import { PAGE_SIZE, resolveHasMore } from '../helper/quotation.list.pagination.helper';
 import { apiRequest } from '@/features/core/network/api/api.request';
 import { buildSearchUrl, extractSearchResult } from '@/shared/search/search.util';
@@ -102,6 +104,19 @@ const useQuotationList = () => {
       .map((pendingSignature) => pendingSignature.quotationRef),
     onCompleted: refreshSilently,
   });
+
+  const emailFlow = useDocumentMailFlow({
+    sourceKey: QUOTATION_MAILBOX_SOURCE_KEY,
+    resolveDocumentId: (quotation) => quotation.quotationRef,
+    resolveSavedEmails: (quotation) => quotation.vendorMail || [],
+    sendEmail: ({ documentRecord, emails }) => sendQuotationToSupplier({ quotation: documentRecord, emails }),
+    onSent: refreshSilently,
+  });
+
+  const handleOpenEmailModal = (event, quotation) => {
+    event.stopPropagation();
+    emailFlow.openMailFlow(quotation);
+  };
 
   const loadQuotations = async () => {
     setIsLoading(true);
@@ -208,6 +223,8 @@ const useQuotationList = () => {
     statsTab,
     handleTabSelect,
     signAll,
+    emailFlow,
+    handleOpenEmailModal,
   };
 };
 

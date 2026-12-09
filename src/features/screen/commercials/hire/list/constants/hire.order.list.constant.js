@@ -103,11 +103,6 @@ export const SIGNED_WORKFLOW_STATUSES = [
 
 export const DRAFT_STATUS = { label: 'Draft', background: 'var(--hover-bg)', color: 'var(--text-color)' };
 
-export const STATUS_LABELS = {
-  yes: { label: 'Yes', background: '#20620c', color: '#ffffff' },
-  no: { label: 'No', background: '#681111', color: '#ffffff' },
-};
-
 export const SIGNATURE_STATUS = {
   'hire-order-sig-none': { label: 'Unsigned', background: '#f52a2a', color: '#ffffff' },
   'hire-order-sig-all': { label: 'Approved', background: '#3cbe15', color: '#ffffff' },
@@ -138,6 +133,7 @@ export const STATS_GRANULARITIES = [
     { key: 'allYears', label: 'By Year' },
 ];
 export const DEFAULT_STATS_GRANULARITY = 'month';
+export const HIRE_ORDER_MAILBOX_SOURCE_KEY = 'hire_order';
 export const HIRE_ORDER_TAB_ITEMS = [
   { key: 'hire-order', label: 'Hire Order', children: [{ key: 'all', label: 'All' }] },
   { key: 'statistics', label: 'Statistics', children: [

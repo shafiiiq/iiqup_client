@@ -1,6 +1,6 @@
 import Button from '@/shared/components/widgets/button/Button';
 import { stripHtml } from '@/shared/components/widgets/input/richText';
-import { SHARED_BTN, SIGNATURE_STATUS, DRAFT_STATUS, STATUS_LABELS } from '../constants/hire.order.list.constant';
+import { SHARED_BTN, SIGNATURE_STATUS, DRAFT_STATUS } from '../constants/hire.order.list.constant';
 
 const getSignatureStatus = (hireOrder, getRowClass) => {
   if (hireOrder.workflowStatus === 'hire_order_created') return DRAFT_STATUS;
@@ -15,6 +15,7 @@ export const buildHireOrderTableColumns = ({
   handleDeleteClick,
   handleAmendment,
   handleDuplicate,
+  handleOpenEmailModal,
   toggleExpandRow,
 }) => [
     { key: 'expand', header: '', expand: true },
@@ -67,19 +68,30 @@ export const buildHireOrderTableColumns = ({
     },
     {
       key: 'amended',
-      progress: true,
+      header: 'Amended',
       headerCenter: true,
       dataCenter: true,
-      header: 'Amended',
-      render: (h) => (h.isAmendmented ? STATUS_LABELS.yes : STATUS_LABELS.no)
+      render: (h) => (h.isAmendmented ? 'Yes' : 'No'),
     },
     {
       key: 'emailed',
-      progress: true,
+      header: 'Emailed',
       headerCenter: true,
       dataCenter: true,
-      header: 'Emailed',
-      render: (h) => (h.supplierEmailedAt ? STATUS_LABELS.yes : STATUS_LABELS.no)
+      render: (h) =>
+        h.supplierEmailedAt ? (
+          'Sent'
+        ) : (
+          <Button
+            {...SHARED_BTN}
+            text="Send Email"
+            componentIconLeft="IconlyMessage"
+            textColor="white-200"
+            onClick={(e) => handleOpenEmailModal(e, h)}
+            colorScheme="yellow-800"
+            font="sm"
+          />
+        ),
     },
     { key: 'totalAmount', header: 'Total Amount', render: (h) => (h.totalAmount ?? 0).toFixed(2) },
     {

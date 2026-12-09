@@ -99,11 +99,6 @@ export const SIGNED_WORKFLOW_STATUSES = [
     'items_available',
 ];
 
-export const STATUS_LABELS = {
-  yes: { label: 'Yes', background: '#20620c', color: '#ffffff' },
-  no: { label: 'No', background: '#681111', color: '#ffffff' },
-};
-
 export const DRAFT_STATUS = { label: 'Draft', background: 'var(--hover-bg)', color: 'var(--text-color)' };
 
 export const SIGNATURE_STATUS = {

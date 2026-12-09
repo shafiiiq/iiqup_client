@@ -9,6 +9,8 @@ import { SEARCH_SOURCES } from '@/shared/search/search.constant';
 import useDocumentTaskUpdates from '@/features/core/network/socket/useDocumentTaskUpdates';
 import useSignAllDocuments from '@/features/core/messaging/signature/hooks/useSignAllDocuments';
 import { BACKCHARGE_SIGNATURE_SOURCE_KEY } from '@/features/screen/commercials/backcharge/report/constants/backcharge.report.constant';
+import useSendDocumentEmail from '@/features/core/document/email/hooks/useSendDocumentEmail';
+import { sendBackchargeToClient } from '../api/backcharge.list.email.api';
 import {
   DEFAULT_FILTERS,
   BACKCHARGE_LIST_PAGE_SIZE,
@@ -195,6 +197,17 @@ export const useBackchargeList = () => {
     documentIds: pendingSignatures.map((pendingSignature) => pendingSignature.refNo),
     onCompleted: refreshSilently,
   });
+
+  const emailFlow = useSendDocumentEmail({
+    resolveSavedEmails: (backcharge) => [backcharge.supplierMail].filter(Boolean),
+    sendEmail: ({ documentRecord, emails }) => sendBackchargeToClient({ backcharge: documentRecord, emails }),
+    onSent: refreshSilently,
+  });
+
+  const handleOpenEmailModal = (event, backcharge) => {
+    event.stopPropagation();
+    emailFlow.openEmailModal(backcharge);
+  };
 
   const handleFilterChange = (name, value) => {
     setFilters((prev) => ({ ...prev, [name]: value }));
@@ -402,5 +415,7 @@ export const useBackchargeList = () => {
     showLegendModal,
     setShowLegendModal,
     signAll,
+    emailFlow,
+    handleOpenEmailModal,
   };
 };

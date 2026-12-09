@@ -11,7 +11,8 @@ import Toast from '@/shared/components/widgets/toast/Toast';
 import Modal from '@/shared/components/widgets/modal/Modal';
 import { useBackchargeList } from '../hooks/useBackchargeList';
 import { buildBackchargeFilterGroups } from '../helper/backcharge.list.filter.helper';
-import { ACTION_BUTTON_PROPS, BACKCHARGE_TAB_ITEMS, BACKCHARGE_VIEW, SIGNATURE_STATUS, DRAFT_STATUS, SIGNATURE_LEGEND_GROUPS, EMAILED_STATUS } from '../constants/backcharge.list.constant';
+import { ACTION_BUTTON_PROPS, BACKCHARGE_TAB_ITEMS, BACKCHARGE_VIEW, SIGNATURE_STATUS, DRAFT_STATUS, SIGNATURE_LEGEND_GROUPS } from '../constants/backcharge.list.constant';
+import DocumentEmailModal from '@/features/core/document/email/components/DocumentEmailModal';
 import BackchargeStats from './fragments/BackchargeStats';
 import SignAllModals from '@/features/core/messaging/signature/components/SignAllModals';
 
@@ -146,6 +147,8 @@ function BackchargeList() {
     showLegendModal,
     setShowLegendModal,
     signAll,
+    emailFlow,
+    handleOpenEmailModal,
   } = useBackchargeList();
 
   const filterGroups = buildBackchargeFilterGroups({ filters, backcharges });
@@ -207,10 +210,21 @@ function BackchargeList() {
     {
       key: 'emailed',
       header: 'Emailed',
-      progress: true,
       headerCenter: true,
       dataCenter: true,
-      render: (item) => (item.supplierEmailedAt ? EMAILED_STATUS.yes : EMAILED_STATUS.no),
+      render: (item) =>
+        item.supplierEmailedAt ? (
+          'Sent'
+        ) : (
+          <Button
+            componentIconLeft="IconlyMessage"
+            text="Send Email"
+            onClick={(event) => handleOpenEmailModal(event, item)}
+            colorScheme="yellow-800"
+            font="sm"
+            {...ACTION_BUTTON_PROPS}
+          />
+        ),
     },
     {
       key: 'report',
@@ -394,6 +408,14 @@ function BackchargeList() {
       />
 
       <SignAllModals flow={signAll} entityLabel="backcharge report" />
+
+      <DocumentEmailModal
+        flow={emailFlow}
+        title="Send to Client"
+        message="Enter the client's email address"
+        fieldLabel="Client Email"
+        fieldPlaceholder="client@example.com"
+      />
 
       <Toast
         isOpen={sigToast.show}

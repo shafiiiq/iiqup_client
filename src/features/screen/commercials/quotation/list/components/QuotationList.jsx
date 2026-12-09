@@ -11,6 +11,7 @@ import QuotationStats from './fragments/QuotationStats';
 import LoadMoreSentinel from './fragments/LoadMoreSentinel';
 import SignAllModals from '@/features/core/messaging/signature/components/SignAllModals';
 import useMyDocumentDraft from '@/features/core/document/draft/hooks/useMyDocumentDraft';
+import DocumentMailFlowModals from '@/features/core/document/email/components/DocumentMailFlowModals';
 import './QuotationList.css';
 
 function QuotationList() {
@@ -33,6 +34,8 @@ function QuotationList() {
     handleDuplicate,
     handleEdit,
     handleDeleteClick,
+    emailFlow,
+    handleOpenEmailModal,
     confirmDelete,
     cancelDelete,
     closeStatusModal,
@@ -46,7 +49,7 @@ function QuotationList() {
 
   const { draft } = useMyDocumentDraft('/quotation/draft');
 
-  const columns = buildQuotationTableColumns({ handleViewQuotation, handleDeleteClick, handleAmendment, handleDuplicate, handleEdit, toggleExpandRow });
+  const columns = buildQuotationTableColumns({ handleViewQuotation, handleDeleteClick, handleAmendment, handleDuplicate, handleEdit, handleOpenEmailModal, toggleExpandRow });
 
   return (
     <div className="features screen quotation list">
@@ -112,6 +115,14 @@ function QuotationList() {
       </div>
 
       <SignAllModals flow={signAll} entityLabel="quotation" />
+
+      <DocumentMailFlowModals
+        flow={emailFlow}
+        title="Send to Supplier"
+        message="Enter recipient email addresses. Add more than one if needed."
+        fieldLabel="Recipient Emails (comma-separated)"
+        fieldPlaceholder="vendor@example.com, other@example.com"
+      />
 
       {showDeleteModal && (
         <div className="features screen quotation list modal-overlay">

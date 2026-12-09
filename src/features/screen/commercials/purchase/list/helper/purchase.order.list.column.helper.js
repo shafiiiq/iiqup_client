@@ -1,5 +1,5 @@
 import Button from '@/shared/components/widgets/button/Button';
-import { SHARED_BTN, SIGNATURE_STATUS, DRAFT_STATUS, STATUS_LABELS } from '../constants/purchase.order.list.constant';
+import { SHARED_BTN, SIGNATURE_STATUS, DRAFT_STATUS } from '../constants/purchase.order.list.constant';
 
 const getSignatureStatus = (purchaseorder, getRowClass) => {
     if (purchaseorder.workflowStatus === 'purchaseorder_created') return DRAFT_STATUS;
@@ -13,6 +13,7 @@ export const buildPurchaseOrderTableColumns = ({
     handleViewPurchaseOrder,
     handleDeleteClick,
     handleAmendment,
+    handleOpenEmailModal,
     toggleExpandRow,
 }) => [
         { key: 'expand', header: '', expand: true },
@@ -67,19 +68,30 @@ export const buildPurchaseOrderTableColumns = ({
         },
         {
             key: 'amended',
-            progress: true,
+            header: 'Amended',
             headerCenter: true,
             dataCenter: true,
-            header: 'Amenmend',
-            render: (purchaseorder) => (purchaseorder.isAmendmented ? STATUS_LABELS.yes : STATUS_LABELS.no)
+            render: (purchaseorder) => (purchaseorder.isAmendmented ? 'Yes' : 'No'),
         },
         {
             key: 'emailed',
-            progress: true,
+            header: 'Emailed',
             headerCenter: true,
             dataCenter: true,
-            header: 'Emailed',
-            render: (purchaseorder) => (purchaseorder.supplierEmailedAt ? STATUS_LABELS.yes : STATUS_LABELS.no)
+            render: (purchaseorder) =>
+                purchaseorder.supplierEmailedAt ? (
+                    'Sent'
+                ) : (
+                    <Button
+                        {...SHARED_BTN}
+                        text="Send Email"
+                        componentIconLeft="IconlyMessage"
+                        textColor="white-200"
+                        onClick={(e) => handleOpenEmailModal(e, purchaseorder)}
+                        colorScheme="yellow-800"
+                        font="sm"
+                    />
+                ),
         },
         { key: 'totalAmount', header: 'Total Amount', render: (purchaseorder) => purchaseorder.totalAmount.toFixed(2) },
         {

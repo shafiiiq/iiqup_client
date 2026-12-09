@@ -16,6 +16,7 @@ import { buildVendorOptions, buildEquipmentTypeOptions, buildFilterGroups } from
 import { buildPurchaseOrderTableColumns } from '../helper/purchase.order.list.column.helper';
 import PurchaseOrderStats from './fragments/PurchaseOrderStats';
 import SignAllModals from '@/features/core/messaging/signature/components/SignAllModals';
+import DocumentEmailModal from '@/features/core/document/email/components/DocumentEmailModal';
 
 function PurchaseOrderFiltersPanel({ filterGroups, filterValues, onFilterChange, onApply, onReset }) {
     return (
@@ -126,6 +127,8 @@ function PurchaseOrderList({ purchaseOrderOfSpecificEquipment }) {
         handlePrint,
         handleDeleteClick,
         handleAmendment,
+        emailFlow,
+        handleOpenEmailModal,
         confirmDelete,
         cancelDelete,
         closeStatusModal,
@@ -186,9 +189,10 @@ function PurchaseOrderList({ purchaseOrderOfSpecificEquipment }) {
             handleViewPurchaseOrder,
             handleDeleteClick,
             handleAmendment,
+            handleOpenEmailModal,
             toggleExpandRow,
         }),
-        [getRowClass, handleSigCellEnter, handleSigCellLeave, handleViewPurchaseOrder, handleDeleteClick, handleAmendment, toggleExpandRow]
+        [getRowClass, handleSigCellEnter, handleSigCellLeave, handleViewPurchaseOrder, handleDeleteClick, handleAmendment, handleOpenEmailModal, toggleExpandRow]
     );
 
     const isStatsView = activeView === 'stats';
@@ -373,6 +377,14 @@ function PurchaseOrderList({ purchaseOrderOfSpecificEquipment }) {
             />
 
             <SignAllModals flow={signAll} entityLabel="purchase order" />
+
+            <DocumentEmailModal
+                flow={emailFlow}
+                title="Send to Supplier"
+                message="Enter recipient email addresses. Add more than one if needed."
+                fieldLabel="Recipient Emails (comma-separated)"
+                fieldPlaceholder="vendor@example.com, other@example.com"
+            />
 
             <Toast
                 isOpen={sigToast.show}

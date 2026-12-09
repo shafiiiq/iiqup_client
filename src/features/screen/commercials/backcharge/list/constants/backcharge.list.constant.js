@@ -91,11 +91,6 @@ export const SIGNATURE_LEGEND_GROUPS = [
 
 export const DRAFT_STATUS = { label: 'Draft', background: 'var(--hover-bg)', color: 'var(--text-color)' };
 
-export const EMAILED_STATUS = {
-  yes: { label: 'Yes', background: '#20620c', color: '#ffffff' },
-  no: { label: 'No', background: '#681111', color: '#ffffff' },
-};
-
 export const SIGNATURE_STATUS = {
   'backcharge-sig-none': { label: 'Unsigned', background: '#f52a2a', color: '#ffffff' },
   'backcharge-sig-all': { label: 'Approved', background: '#3cbe15', color: '#ffffff' },
