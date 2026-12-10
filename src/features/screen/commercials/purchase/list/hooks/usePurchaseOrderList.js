@@ -108,14 +108,18 @@ const usePurchaseOrderList = ({ purchaseOrderOfSpecificEquipment } = {}) => {
 
     const getRowClass = (purchaseorder) => {
         const { pmSigned, managerSigned, accountsSigned, ceoSigned } = purchaseorder;
+        const preparedBySigned = purchaseorder.preparedBySigned !== false;
         const uploaded = SIGNED_WORKFLOW_STATUSES.includes(purchaseorder.workflowStatus);
         if (!uploaded) return '';
 
-        if (managerSigned && pmSigned && accountsSigned && ceoSigned)
+        if (preparedBySigned && managerSigned && pmSigned && accountsSigned && ceoSigned)
             return 'purchaseorder-sig-all';
 
         if (isPendingForUser(purchaseorder.purchaseorderRef))
             return 'purchaseorder-sig-pending';
+
+        if (purchaseorder.preparedBySigned === true && !managerSigned && !pmSigned && !accountsSigned && !ceoSigned)
+            return 'purchaseorder-sig-early';
 
         if (managerSigned && pmSigned && accountsSigned && !ceoSigned) return 'purchaseorder-sig-mgr-pm-acc';
         if (managerSigned && pmSigned && !accountsSigned && ceoSigned) return 'purchaseorder-sig-mgr-pm-ceo';
@@ -362,6 +366,7 @@ const usePurchaseOrderList = ({ purchaseOrderOfSpecificEquipment } = {}) => {
 
     const handleSigCellEnter = (purchaseorder) => {
         const signed = [
+            purchaseorder.preparedBySigned === true && 'Prepared By',
             purchaseorder.managerSigned && 'Manager',
             purchaseorder.pmSigned && 'PM',
             purchaseorder.accountsSigned && 'Accounts',

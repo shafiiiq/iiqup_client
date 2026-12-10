@@ -16,7 +16,7 @@ export const buildOriginalPurchaseOrderDocument = (purchaseOrder) => ({
   isAmendment: false,
   totalDiscountAmount: purchaseOrder.totalDiscountAmount || null,
   termsAndConditions: purchaseOrder.termsAndConditions || DEFAULT_PurchaseOrder_DATA.termsAndConditions,
-  signatures: purchaseOrder.signatures || DEFAULT_PurchaseOrder_DATA.signatures,
+  signatures: { ...DEFAULT_PurchaseOrder_DATA.signatures, ...purchaseOrder.signatures },
   quotation: purchaseOrder.quotation || null,
 });
 

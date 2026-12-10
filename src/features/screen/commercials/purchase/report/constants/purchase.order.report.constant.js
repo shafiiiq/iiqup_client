@@ -3,6 +3,7 @@ export const PURCHASE_ORDER_SIGNATURE_SOURCE_KEY = 'purchase_order';
 export const PURCHASE_ORDER_PDF_SOURCE_KEY = 'purchase_order';
 
 export const PURCHASE_ORDER_SIGNATURE_SLOT_ID = {
+    PREPARED_BY: 'prepared_by',
     OPERATIONS_MANAGER: 'operations_manager',
     PURCHASE_MANAGER: 'purchase_manager',
     ACCOUNTS: 'accounts',
@@ -30,6 +31,7 @@ export const DEFAULT_PurchaseOrder_DATA = {
         'Payment will be made within 90 days from the day of submission of invoice',
     ],
     signatures: {
+        preparedBy: 'FIROZ KHAN',
         accountsDept: 'ROSHAN SHA',
         purchasingManager: 'ABDUL MALIK',
         operationsManager: 'SURESHKANTH',

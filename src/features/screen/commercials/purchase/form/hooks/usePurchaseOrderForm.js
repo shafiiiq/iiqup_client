@@ -20,6 +20,7 @@ import {
     DEFAULT_PurchaseOrder_DATA,
     DEFAULT_PAYMENT_TERMS,
     SIGNATORY_MAP,
+    PREPARED_BY_NAME,
 } from '../constants/purchase.order.form.constant';
 
 const usePurchaseOrderForm = ({ purchaseOrdersOfStocks, purchaseOrderForAllEquipments, edit, amendment, editAmendment }) => {
@@ -325,6 +326,7 @@ const usePurchaseOrderForm = ({ purchaseOrdersOfStocks, purchaseOrderForAllEquip
                 termsAndConditions: ['Terms & Conditions', ...paymentTerms],
                 purchaseorderCounter,
                 signatures: {
+                    preparedBy: PREPARED_BY_NAME,
                     accountsDept: 'ROSHAN SHA',
                     purchasingManager: 'ABDUL MALIK',
                     operationsManager: 'SURESHKANTH',

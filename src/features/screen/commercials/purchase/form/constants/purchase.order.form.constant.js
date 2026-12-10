@@ -23,6 +23,8 @@ export const DEFAULT_PurchaseOrder_DATA = {
     discount: 0,
 };
 
+export const PREPARED_BY_NAME = 'FIROZ KHAN';
+
 export const SIGNATORY_MAP = { CEO: 'AHAMMED KAMAL', 'MANAGING DIRECTOR': 'MOHAMMED SHAHEEN' };
 
 export const SHARED_BTN = {

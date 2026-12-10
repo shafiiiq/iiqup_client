@@ -47,8 +47,9 @@ export const SIGNATURE_LEGEND_GROUPS = [
         label: 'General',
         items: [
             { color: '#f52a2a', label: 'Nobody signed yet' },
-            { color: '#3cbe15', label: 'All 4 signed — complete' },
+            { color: '#3cbe15', label: 'All 5 signed — complete' },
             { color: '#d5e21f', label: 'Your signature is needed' },
+            { color: '#0ea5e9', label: 'Prepared By only' },
         ],
     },
     {
@@ -91,6 +92,7 @@ export const SIGNATURE_LEGEND_GROUPS = [
 export const SIGNED_WORKFLOW_STATUSES = [
     'purchaseorder_uploaded',
     'purchaseorder_amended',
+    'prepared_by_approved',
     'purchase_manager_approved',
     'operation_manager_approved',
     'accounts_approved',
@@ -105,6 +107,7 @@ export const SIGNATURE_STATUS = {
     'purchaseorder-sig-none':        { label: 'Unsigned',    background: '#f52a2a', color: '#ffffff' },
     'purchaseorder-sig-all':         { label: 'Approved',    background: '#3cbe15', color: '#ffffff' },
     'purchaseorder-sig-pending':     { label: 'Your Turn',   background: '#d5e21f', color: '#1f2937' },
+    'purchaseorder-sig-early':       { label: 'In Progress', background: '#0ea5e9', color: '#ffffff' },
     'purchaseorder-sig-mgr-only':    { label: 'In Progress', background: '#ff600a', color: '#ffffff' },
     'purchaseorder-sig-pm-only':     { label: 'In Progress', background: '#12a5ca', color: '#ffffff' },
     'purchaseorder-sig-acc-only':    { label: 'In Progress', background: '#db2777', color: '#ffffff' },

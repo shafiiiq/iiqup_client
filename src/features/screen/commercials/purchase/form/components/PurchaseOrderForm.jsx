@@ -6,7 +6,7 @@ import A2Paper, { A2PaginationEngine, groupBlocksBySection } from '@/shared/comp
 import PaperViewport from '@/shared/components/widgets/paper/PaperViewport';
 
 import usePurchaseOrderForm from '../hooks/usePurchaseOrderForm';
-import { SHARED_BTN } from '../constants/purchase.order.form.constant';
+import { SHARED_BTN, PREPARED_BY_NAME } from '../constants/purchase.order.form.constant';
 import { formatCurrency } from '../helper/purchase.order.form.helper';
 
 import './PurchaseOrderForm.css';
@@ -41,10 +41,11 @@ function SignaturesBlock({ getSignatoryName, toggleCeoMode, ceoMode }) {
             <table className="features screens order purchase form signatures-table">
                 <tbody>
                     <tr>
-                        <td colSpan="4" className="features screens order purchase form company-footer">AL ANSARI TRANSPORT &amp; ENTERPRISES W.L.L</td>
+                        <td colSpan="5" className="features screens order purchase form company-footer">AL ANSARI TRANSPORT &amp; ENTERPRISES W.L.L</td>
                         <td className="features screens order purchase form sign-table-l">Subcontractor OR<br />Service Provider</td>
                     </tr>
                     <tr>
+                        <td className="features screens order purchase form sign-table-l">Prepared By</td>
                         <td className="features screens order purchase form sign-table-l">Accounts Dept:</td>
                         <td className="features screens order purchase form sign-table-l">Purchase Manager</td>
                         <td className="features screens order purchase form sign-table-l">Operations Manager</td>
@@ -55,10 +56,12 @@ function SignaturesBlock({ getSignatoryName, toggleCeoMode, ceoMode }) {
                         <td className="features screens order purchase form sign-table-date">(Date &amp; Sign with Stamp)</td>
                     </tr>
                     <tr className="features screens order purchase form signature-spaces-large">
+                        <td className="features screens order purchase form sign-table-l" />
                         <td className="features screens order purchase form sign-table-l" /><td className="features screens order purchase form sign-table-l" />
                         <td className="features screens order purchase form sign-table-l" /><td className="features screens order purchase form sign-table-l" /><td />
                     </tr>
                     <tr>
+                        <td className="features screens order purchase form sign-table-l">{PREPARED_BY_NAME}</td>
                         <td className="features screens order purchase form sign-table-l">ROSHAN SHA</td>
                         <td className="features screens order purchase form sign-table-l">ABDUL MALIK</td>
                         <td className="features screens order purchase form sign-table-l">SURESHKANTH</td>

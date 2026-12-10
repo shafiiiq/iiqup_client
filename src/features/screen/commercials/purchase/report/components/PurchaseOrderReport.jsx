@@ -96,7 +96,7 @@ function SignaturesTable({ data, signatureSlots, onSign, isSigning }) {
     <table className="purchase order report signatures table">
       <tbody>
         <tr className="purchase order report signatures header row">
-          <td colSpan="4" className="purchase order report signatures company name purchase order report border-right border-left">
+          <td colSpan="5" className="purchase order report signatures company name purchase order report border-right purchase order report border-left">
             AL ANSARI TRANSPORT &amp; ENTERPRISES W.L.L
           </td>
           <td className="purchase order report service-provider border-right">Subcontractor OR<br />Service Provider</td>
@@ -104,6 +104,9 @@ function SignaturesTable({ data, signatureSlots, onSign, isSigning }) {
 
         <tr>
           <td className="purchase order report role label purchase order report border-right purchase order report border-bottom border-left purchase order report border-top purchase order report text-center">
+            Prepared By
+          </td>
+          <td className="purchase order report role label purchase order report border-right purchase order report border-bottom purchase order report border-top purchase order report text-center">
             Operations Manager
           </td>
           <td className="purchase order report role label purchase order report border-right purchase order report border-bottom purchase order report border-top purchase order report text-center">
@@ -119,6 +122,7 @@ function SignaturesTable({ data, signatureSlots, onSign, isSigning }) {
         </tr>
 
         <tr className="purchase order report signatures image row">
+          <SignatureCell {...buildCellProps(signatureSlots[PURCHASE_ORDER_SIGNATURE_SLOT_ID.PREPARED_BY])} alt="Prepared By Signature" isSigning={isSigning} onSign={onSign && (() => onSign(PURCHASE_ORDER_SIGNATURE_SLOT_ID.PREPARED_BY))} />
           <SignatureCell {...buildCellProps(signatureSlots[PURCHASE_ORDER_SIGNATURE_SLOT_ID.OPERATIONS_MANAGER])} alt="Manager Signature" isSigning={isSigning} onSign={onSign && (() => onSign(PURCHASE_ORDER_SIGNATURE_SLOT_ID.OPERATIONS_MANAGER))} />
           <SignatureCell {...buildCellProps(signatureSlots[PURCHASE_ORDER_SIGNATURE_SLOT_ID.PURCHASE_MANAGER])} alt="PM Signature" isSigning={isSigning} onSign={onSign && (() => onSign(PURCHASE_ORDER_SIGNATURE_SLOT_ID.PURCHASE_MANAGER))} />
           <SignatureCell {...buildCellProps(signatureSlots[PURCHASE_ORDER_SIGNATURE_SLOT_ID.ACCOUNTS])} alt="Accounts Signature" isSigning={isSigning} onSign={onSign && (() => onSign(PURCHASE_ORDER_SIGNATURE_SLOT_ID.ACCOUNTS))} />
@@ -128,6 +132,9 @@ function SignaturesTable({ data, signatureSlots, onSign, isSigning }) {
 
         <tr>
           <td className="purchase order report role label purchase order report border-right border-bottom border-left purchase order report border-top purchase order report text-center">
+            {data.signatures.preparedBy}
+          </td>
+          <td className="purchase order report role label purchase order report border-right border-bottom purchase order report border-top purchase order report text-center">
             {data.signatures.operationsManager}
           </td>
           <td className="purchase order report role label purchase order report border-right border-bottom purchase order report border-top purchase order report text-center">
@@ -407,7 +414,7 @@ function PurchaseOrderReport() {
             ? [{ ...SHARED_BTN, text: 'Activate E-Signs', onClick: openActivationModal, colorScheme: 'error-800' }]
             : []),
           ...(canRequestFamilyAccess
-            ? [{ ...SHARED_BTN, text: 'Request Family Access', onClick: requestFamilyAccess, colorScheme: 'info-800' , width: 'fit-content' }]
+            ? [{ ...SHARED_BTN, text: 'Request Family Access', onClick: requestFamilyAccess, colorScheme: 'info-800', width: 'fit-content' }]
             : []),
           { ...SHARED_BTN, text: isSentForApproval ? 'Sent For Approval' : 'Send For Approval', onClick: sendToApprove, colorScheme: 'info-800', disabled: isSentForApproval },
           { ...SHARED_BTN, text: isEmailedToSupplier ? 'Emailed To Supplier' : 'Send to Supplier', onClick: handleSendToSupplierClick, colorScheme: 'warning-800' },
