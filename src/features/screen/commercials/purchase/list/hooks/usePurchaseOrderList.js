@@ -366,7 +366,7 @@ const usePurchaseOrderList = ({ purchaseOrderOfSpecificEquipment } = {}) => {
 
     const handleSigCellEnter = (purchaseorder) => {
         const signed = [
-            purchaseorder.preparedBySigned === true && 'Prepared By',
+            purchaseorder.preparedBySigned === true && 'Prepared By Workshop Manager',
             purchaseorder.managerSigned && 'Manager',
             purchaseorder.pmSigned && 'PM',
             purchaseorder.accountsSigned && 'Accounts',
