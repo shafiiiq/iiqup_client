@@ -20,3 +20,6 @@ export const SEND_MODE = {
 };
 
 export const GOOGLE_IDENTITY_SCRIPT_URL = 'https://accounts.google.com/gsi/client';
+
+export const REPLY_SEARCH_DEBOUNCE_MS = 400;
+export const CHOICE_ICON_SIZE = 96;

@@ -7,8 +7,10 @@ import {
   fetchQuotationByRef,
   downloadQuotationPdf,
   submitQuotationPdf,
-  emailQuotationPdf,
 } from '../api/quotation.report.api';
+import useDocumentMailFlow from '@/features/core/document/email/hooks/useDocumentMailFlow';
+import { sendQuotationToSupplier } from '../../list/api/quotation.list.email.api';
+import { QUOTATION_MAILBOX_SOURCE_KEY } from '../../list/constants/quotation.list.constant';
 import {
   DEFAULT_QUOTATION_DATA,
   DEFAULT_COLUMNS,
@@ -36,15 +38,19 @@ const useQuotationReport = () => {
   const [partsDocs, setPartsDocs] = useState(null);
   const [amendmentCount, setAmendmentCount] = useState(0);
   const [showDownloadPicker, setShowDownloadPicker] = useState(false);
-  const [signResult, setSignResult] = useState(null);
-  const [showEmailModal, setShowEmailModal] = useState(false);
-  const [emailFormValues, setEmailFormValues] = useState({ emails: [''] });
-  const [isSendingEmail, setIsSendingEmail] = useState(false);
   const [showUploadSuccessModal, setShowUploadSuccessModal] = useState(false);
   const [showLoadingModal, setShowLoadingModal] = useState(false);
   const [loadingMessage, setLoadingMessage] = useState('');
   const [isSentForApproval, setIsSentForApproval] = useState(false);
   const [isEmailedToSupplier, setIsEmailedToSupplier] = useState(false);
+
+  const emailFlow = useDocumentMailFlow({
+    sourceKey: QUOTATION_MAILBOX_SOURCE_KEY,
+    resolveDocumentId: (quotation) => quotation.quotationRef,
+    resolveSavedEmails: (quotation) => quotation.vendorMail || [],
+    sendEmail: ({ documentRecord, emails }) => sendQuotationToSupplier({ quotation: documentRecord, emails }),
+    onSent: () => setIsEmailedToSupplier(true),
+  });
 
   useEffect(() => {
     setHeaderTitle('Quotation Document');
@@ -202,45 +208,11 @@ const useQuotationReport = () => {
   };
 
   const handleSendToSupplierClick = () => {
-    if (vendorMail?.length) setEmailFormValues({ emails: vendorMail });
-    setShowEmailModal(true);
-  };
-
-  const handleEmailFormChange = (field, value) =>
-    setEmailFormValues({ emails: value.split(',').map((e) => e.trim()).filter(Boolean) });
-
-  const closeEmailModal = () => { setShowEmailModal(false); setEmailFormValues({ emails: [''] }); };
-
-  const handleSendEmail = async () => {
-    const validEmails = emailFormValues.emails.filter((e) => e?.includes('@'));
-    if (!validEmails.length) { alert('Please enter at least one valid email'); return; }
-
-    setIsSendingEmail(true);
-
-    try {
-      const extractName = (str) => (str ? str.split('-')[0].trim() : '');
-
-      const formData = new FormData();
-      formData.append('emails', JSON.stringify(validEmails));
-      formData.append('recipientName', extractName(quotationData.attention));
-      formData.append('vendorName', extractName(quotationData.vendor));
-
-      const response = await emailQuotationPdf(documentId, formData);
-
-      if (response.ok) {
-        setShowEmailModal(false);
-        setEmailFormValues({ emails: [''] });
-        setSignResult('email_sent');
-        setIsEmailedToSupplier(true);
-      } else {
-        alert('Failed to send email. Please try again.');
-      }
-    } catch (err) {
-      console.error('[QuotationReport] handleSendEmail error:', err);
-      alert('Error sending email.');
-    } finally {
-      setIsSendingEmail(false);
-    }
+    emailFlow.openMailFlow({
+      quotationRef: documentId,
+      vendorMail: vendorMail || [],
+      company: { vendor: quotationData.vendor, attention: quotationData.attention },
+    });
   };
 
   return {
@@ -259,13 +231,9 @@ const useQuotationReport = () => {
     openActivationModal: signing.openActivationModal,
     requestFamilyAccess: signing.requestFamilyAccess,
     handleSignButtonClick: signing.handleSignButtonClick,
-    signResult,
-    setSignResult,
     isSentForApproval,
     isEmailedToSupplier,
-    showEmailModal,
-    emailFormValues,
-    isSendingEmail,
+    emailFlow,
     showUploadSuccessModal,
     setShowUploadSuccessModal,
     showLoadingModal,
@@ -281,9 +249,6 @@ const useQuotationReport = () => {
     sendToApprove,
     handleEditQuotation,
     handleSendToSupplierClick,
-    handleEmailFormChange,
-    closeEmailModal,
-    handleSendEmail,
   };
 };
 

@@ -10,9 +10,11 @@ const resolveModeMessage = (flow) => {
   return 'Connect Gmail once to use Draft and Reply';
 };
 
-const resolveReplyMessage = (flow) => {
-  if (flow.errorMessage) return flow.errorMessage;
-  return flow.replyCandidates.length ? 'Select the email to reply to' : 'No earlier emails found for this document';
+const resolveReplyMessage = (flow) => flow.errorMessage || 'Search your Gmail by subject, sender or document reference';
+
+const resolveReplyEmptyText = (flow) => {
+  if (flow.isSearchingReplies) return 'Searching...';
+  return flow.replySearchText.trim() ? 'No emails found' : '';
 };
 
 function DocumentMailFlowModals({ flow, ...directEmailTextProps }) {
@@ -50,6 +52,10 @@ function DocumentMailFlowModals({ flow, ...directEmailTextProps }) {
           onSelect={flow.chooseReplyCandidate}
           onBack={flow.backToModeStep}
           onClose={flow.closeMailFlow}
+          searchValue={flow.replySearchText}
+          onSearchChange={flow.changeReplySearch}
+          searchPlaceholder="Search emails"
+          emptyText={resolveReplyEmptyText(flow)}
         />
       )}
 

@@ -8,6 +8,7 @@ import SignatureSlotContent from '@/features/core/messaging/signature/components
 import A2PaperSkeleton from '@/shared/components/widgets/paper/A2PaperSkeleton';
 import Modal from '@/shared/components/widgets/modal/Modal';
 import Controls from '@/shared/components/widgets/controls/Controls';
+import DocumentMailFlowModals from '@/features/core/document/email/components/DocumentMailFlowModals';
 
 import useQuotationReport from '../hooks/useQuotationReport';
 import { SHARED_BTN, CONFIRMATION_HEADING } from '../constants/quotation.report.constant';
@@ -290,13 +291,9 @@ function QuotationReport() {
     openActivationModal,
     requestFamilyAccess,
     isSigningDoc,
-    signResult,
-    setSignResult,
     isSentForApproval,
     isEmailedToSupplier,
-    showEmailModal,
-    emailFormValues,
-    isSendingEmail,
+    emailFlow,
     showUploadSuccessModal,
     setShowUploadSuccessModal,
     showLoadingModal,
@@ -313,9 +310,6 @@ function QuotationReport() {
     sendToApprove,
     handleEditQuotation,
     handleSendToSupplierClick,
-    handleEmailFormChange,
-    closeEmailModal,
-    handleSendEmail,
   } = useQuotationReport();
 
   if (loading) {
@@ -391,19 +385,12 @@ function QuotationReport() {
 
       <SigningModals flow={signing} documentLabel="Quotation" />
 
-      <Modal
-        isOpen={showEmailModal}
-        onClose={closeEmailModal}
-        type="form"
+      <DocumentMailFlowModals
+        flow={emailFlow}
         title="Send to Supplier"
         message="Enter recipient email addresses. Add more than one if needed."
-        buttonText={isSendingEmail ? 'Sending...' : 'Send'}
-        onButtonClick={handleSendEmail}
-        secondaryButtonText="Cancel"
-        onSecondaryClick={closeEmailModal}
-        formFields={[{ name: 'emails', label: 'Recipient Emails (comma-separated)', type: 'text', placeholder: 'vendor@example.com, other@example.com', required: true }]}
-        formValues={{ emails: emailFormValues.emails.join(', ') }}
-        onFormChange={handleEmailFormChange}
+        fieldLabel="Recipient Emails (comma-separated)"
+        fieldPlaceholder="vendor@example.com, other@example.com"
       />
 
       <Modal
@@ -426,18 +413,6 @@ function QuotationReport() {
         message={loadingMessage}
         progress={100}
         preventClose
-      />
-
-      <Modal
-        isOpen={signResult === 'email_sent'}
-        onClose={() => setSignResult(null)}
-        type="success"
-        title="Quotation Sent Successfully"
-        message="Quotation sent successfully to supplier."
-        buttonText="OK"
-        onButtonClick={() => setSignResult(null)}
-        autoClose
-        autoCloseDelay={3000}
       />
     </div>
   );

@@ -11,10 +11,8 @@ export const fetchMailboxConnection = async () => readResponseData(await apiRequ
 export const authorizeMailbox = async (code) =>
   readResponseData(await apiRequest('/mailbox/connection/authorize', 'POST', { code }));
 
-export const fetchReplyCandidates = async ({ sourceKey, documentId }) =>
-  readResponseData(
-    await apiRequest(`/mailbox/documents/${sourceKey}/replies?documentId=${encodeURIComponent(documentId)}`, 'GET')
-  );
+export const fetchReplyCandidates = async ({ search }) =>
+  readResponseData(await apiRequest(`/mailbox/replies?search=${encodeURIComponent(search)}`, 'GET'));
 
 export const createMailboxDraft = async ({ sourceKey, documentId, replyToMessageId }) =>
   readResponseData(await apiRequest(`/mailbox/documents/${sourceKey}/draft`, 'POST', { documentId, replyToMessageId }));

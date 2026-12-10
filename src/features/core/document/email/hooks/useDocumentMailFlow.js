@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import useSendDocumentEmail from './useSendDocumentEmail';
 import {
   fetchMailboxConnection,
@@ -7,7 +7,7 @@ import {
   createMailboxDraft,
 } from '../api/document.mailbox.api';
 import { loadGoogleIdentityScript, requestGoogleAuthorizationCode } from '../helper/document.mailbox.authorization.helper';
-import { MAIL_APP, MAIL_FLOW_STEP, SEND_MODE } from '../constants/document.email.constant';
+import { MAIL_APP, MAIL_FLOW_STEP, SEND_MODE, REPLY_SEARCH_DEBOUNCE_MS } from '../constants/document.email.constant';
 
 const useDocumentMailFlow = ({ sourceKey, resolveDocumentId, resolveSavedEmails, sendEmail, onSent }) => {
   const directEmail = useSendDocumentEmail({ resolveSavedEmails, sendEmail, onSent });
@@ -15,14 +15,22 @@ const useDocumentMailFlow = ({ sourceKey, resolveDocumentId, resolveSavedEmails,
   const [targetDocument, setTargetDocument] = useState(null);
   const [connection, setConnection] = useState(null);
   const [replyCandidates, setReplyCandidates] = useState([]);
+  const [replySearchText, setReplySearchText] = useState('');
+  const [isSearchingReplies, setIsSearchingReplies] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const replySearchTimerRef = useRef(null);
+  const replySearchRequestRef = useRef(0);
 
   const resetMailFlow = () => {
+    clearTimeout(replySearchTimerRef.current);
+    replySearchRequestRef.current += 1;
     setStep(MAIL_FLOW_STEP.CLOSED);
     setTargetDocument(null);
     setConnection(null);
     setReplyCandidates([]);
+    setReplySearchText('');
+    setIsSearchingReplies(false);
     setErrorMessage('');
   };
 
@@ -42,6 +50,9 @@ const useDocumentMailFlow = ({ sourceKey, resolveDocumentId, resolveSavedEmails,
   };
 
   const backToModeStep = () => {
+    clearTimeout(replySearchTimerRef.current);
+    replySearchRequestRef.current += 1;
+    setIsSearchingReplies(false);
     setErrorMessage('');
     setStep(MAIL_FLOW_STEP.MODE);
   };
@@ -103,19 +114,33 @@ const useDocumentMailFlow = ({ sourceKey, resolveDocumentId, resolveSavedEmails,
     }
   };
 
-  const loadReplyCandidates = async () => {
-    setIsBusy(true);
+  const runReplySearch = async (searchText) => {
+    replySearchRequestRef.current += 1;
+    const requestId = replySearchRequestRef.current;
+
+    if (!searchText.trim()) {
+      setReplyCandidates([]);
+      setIsSearchingReplies(false);
+      return;
+    }
+
+    setIsSearchingReplies(true);
     setErrorMessage('');
     try {
-      const candidates = await fetchReplyCandidates({ sourceKey, documentId: resolveDocumentId(targetDocument) });
-      setReplyCandidates(candidates);
-      setStep(MAIL_FLOW_STEP.REPLIES);
+      const candidates = await fetchReplyCandidates({ search: searchText.trim() });
+      if (requestId === replySearchRequestRef.current) setReplyCandidates(candidates);
     } catch (error) {
-      console.error('[useDocumentMailFlow] loadReplyCandidates:', error);
-      setErrorMessage('Could not search your Gmail. Please try again.');
+      console.error('[useDocumentMailFlow] runReplySearch:', error);
+      if (requestId === replySearchRequestRef.current) setErrorMessage('Could not search your Gmail. Please try again.');
     } finally {
-      setIsBusy(false);
+      if (requestId === replySearchRequestRef.current) setIsSearchingReplies(false);
     }
+  };
+
+  const changeReplySearch = (searchText) => {
+    setReplySearchText(searchText);
+    clearTimeout(replySearchTimerRef.current);
+    replySearchTimerRef.current = setTimeout(() => runReplySearch(searchText), REPLY_SEARCH_DEBOUNCE_MS);
   };
 
   const chooseSendMode = async (sendMode) => {
@@ -136,7 +161,10 @@ const useDocumentMailFlow = ({ sourceKey, resolveDocumentId, resolveSavedEmails,
       return;
     }
 
-    await loadReplyCandidates();
+    setReplySearchText('');
+    setReplyCandidates([]);
+    setErrorMessage('');
+    setStep(MAIL_FLOW_STEP.REPLIES);
   };
 
   const chooseReplyCandidate = (messageId) => openDraftTab(messageId);
@@ -146,6 +174,8 @@ const useDocumentMailFlow = ({ sourceKey, resolveDocumentId, resolveSavedEmails,
     step,
     connection,
     replyCandidates,
+    replySearchText,
+    isSearchingReplies,
     isBusy,
     errorMessage,
     openMailFlow,
@@ -154,6 +184,7 @@ const useDocumentMailFlow = ({ sourceKey, resolveDocumentId, resolveSavedEmails,
     backToModeStep,
     chooseMailApp,
     chooseSendMode,
+    changeReplySearch,
     chooseReplyCandidate,
   };
 };

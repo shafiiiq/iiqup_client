@@ -6,6 +6,7 @@ function DocumentEmailModal({ flow, title, message, fieldLabel, fieldPlaceholder
       isOpen={flow.isOpen}
       onClose={flow.closeEmailModal}
       type="form"
+      modalWidth="760px"
       title={title}
       message={flow.errorMessage || message}
       buttonText={flow.isSending ? 'Sending...' : 'Send'}

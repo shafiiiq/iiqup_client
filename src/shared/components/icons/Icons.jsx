@@ -2895,3 +2895,298 @@ export const IconlyNotificationOff = ({
     </svg>
   );
 };
+
+export const IconlyGmail = ({ size = 24, color = "#7e2828" }) => {
+  return (
+    <svg
+      width={size * 1.26}
+      height={size}
+      viewBox="0 0 256 204"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path d="M0 0h256v204H0z" fill="none" />
+      <defs>
+        <linearGradient
+          id="gmailGreenGradient"
+          x1="165"
+          x2="165"
+          y1="44"
+          y2="166"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop stopColor="#60d673" />
+          <stop offset="0.17" stopColor="#42c868" />
+          <stop offset="0.39" stopColor="#0ebc5f" />
+          <stop offset="0.62" stopColor="#00a9bb" />
+          <stop offset="0.86" stopColor="#3c90ff" />
+          <stop offset="1" stopColor="#3186ff" />
+        </linearGradient>
+
+        <linearGradient
+          id="gmailRedGradient"
+          x1="8"
+          x2="184"
+          y1="46.13"
+          y2="46.13"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0.08" stopColor="#ff63a0" />
+          <stop offset="0.3" stopColor="#fc413d" />
+          <stop offset="0.5" stopColor="#fc413d" />
+          <stop offset="0.65" stopColor="#fc413d" />
+          <stop offset="0.72" stopColor="#fc5c30" />
+          <stop offset="0.86" stopColor="#feb10c" />
+          <stop offset="0.91" stopColor="#fec700" />
+          <stop offset="0.96" stopColor="#ffdb0f" />
+        </linearGradient>
+      </defs>
+
+      <path
+        fill="url(#gmailGreenGradient)"
+        d="M146 44h38v110c0 6.627-5.373 12-12 12h-20a6 6 0 0 1-6-6z"
+        transform="translate(-11.636 -37.818) scale(1.45454)"
+      />
+
+      <path
+        fill="#fc413d"
+        d="M55.273 26.182H0v160c0 9.638 7.816 17.454 17.455 17.454h29.09a8.727 8.727 0 0 0 8.728-8.728z"
+      />
+
+      <path
+        fill="url(#gmailRedGradient)"
+        d="M39.226 30.456c-8.033-6.752-20.018-5.714-26.77 2.319c-6.752 8.032-5.714 20.017 2.319 26.77l76.078 63.949a8 8 0 0 0 10.295 0l76.078-63.95c8.032-6.752 9.07-18.737 2.318-26.77c-6.752-8.032-18.737-9.07-26.769-2.318L96 78.18z"
+        transform="translate(-11.636 -37.818) scale(1.45454)"
+      />
+    </svg>
+  );
+};
+
+export const IconlyOutlook = ({ size = 24, color = "#7e2828" }) => {
+  return (
+    <svg
+      width={size * 1.06}
+      height={size}
+      viewBox="60 90.4 570.02 539.67"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path d="M60 90.4h570.02v539.67H60z" fill="none" />
+
+      <defs>
+        <linearGradient id="outlookGradient1" x1="9.989" x2="30.932" y1="22.365" y2="9.375" gradientTransform="scale(15)" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#20a7fa" />
+          <stop offset=".4" stopColor="#3bd5ff" />
+          <stop offset="1" stopColor="#c4b0ff" />
+        </linearGradient>
+
+        <linearGradient id="outlookGradient2" x1="17.197" x2="28.856" y1="26.794" y2="8.126" gradientTransform="scale(15)" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#165ad9" />
+          <stop offset=".501" stopColor="#1880e5" />
+          <stop offset="1" stopColor="#8587ff" />
+        </linearGradient>
+
+        <linearGradient id="outlookGradient3" x1="25.701" x2="12.756" y1="27.048" y2="16.501" gradientTransform="scale(15)" gradientUnits="userSpaceOnUse">
+          <stop offset=".237" stopColor="#448aff" stopOpacity="0" />
+          <stop offset=".792" stopColor="#0032b1" stopOpacity=".2" />
+        </linearGradient>
+
+        <linearGradient id="outlookGradient4" x1="24.053" x2="44.51" y1="31.11" y2="18.018" gradientTransform="scale(15)" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#1a43a6" />
+          <stop offset=".492" stopColor="#2052cb" />
+          <stop offset="1" stopColor="#5f20cb" />
+        </linearGradient>
+
+        <linearGradient id="outlookGradient5" x1="29.828" x2="17.397" y1="30.327" y2="19.571" gradientTransform="scale(15)" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#0045b9" stopOpacity="0" />
+          <stop offset=".67" stopColor="#0d1f69" stopOpacity=".2" />
+        </linearGradient>
+
+        <linearGradient id="outlookGradient6" x1="41.998" x2="23.852" y1="29.943" y2="29.943" gradientTransform="scale(15)" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#4dc4ff" />
+          <stop offset=".196" stopColor="#0fafff" />
+        </linearGradient>
+
+        <linearGradient id="outlookGradient7" x1="3.458" x2="20.929" y1="37.872" y2="37.86" gradientTransform="scale(15)" gradientUnits="userSpaceOnUse">
+          <stop offset=".206" stopColor="#6ce0ff" />
+          <stop offset=".535" stopColor="#50d5ff" stopOpacity="0" />
+        </linearGradient>
+
+        <radialGradient id="outlookRadial1" cx="0" cy="0" r="1" fx="0" fy="0" gradientTransform="matrix(0 -405.04051 438.393 0 360.027 102.268)" gradientUnits="userSpaceOnUse">
+          <stop offset=".568" stopColor="#275ff0" stopOpacity="0" />
+          <stop offset=".992" stopColor="#002177" />
+        </radialGradient>
+
+        <radialGradient id="outlookRadial2" cx="0" cy="0" r="1" fx="0" fy="0" gradientTransform="rotate(-45 897.061 -224.265) scale(173.58)" gradientUnits="userSpaceOnUse">
+          <stop offset=".259" stopColor="#0060d1" stopOpacity=".4" />
+          <stop offset=".908" stopColor="#0383f1" stopOpacity="0" />
+        </radialGradient>
+
+        <radialGradient id="outlookRadial3" cx="0" cy="0" r="1" fx="0" fy="0" gradientTransform="rotate(-52.658 784.06 187.412) scale(589.22098 532.80602)" gradientUnits="userSpaceOnUse">
+          <stop offset=".732" stopColor="#f4a7f7" stopOpacity="0" />
+          <stop offset="1" stopColor="#f4a7f7" stopOpacity=".502" />
+        </radialGradient>
+
+        <radialGradient id="outlookRadial4" cx="0" cy="0" r="1" fx="0" fy="0" gradientTransform="rotate(123.339 27.956 281.58) scale(310.88699 806.7885)" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#49deff" />
+          <stop offset=".724" stopColor="#29c3ff" />
+        </radialGradient>
+
+        <radialGradient id="outlookRadial5" cx="0" cy="0" r="1" fx="0" fy="0" gradientTransform="rotate(46.924 -378.504 245.25) scale(315.927)" gradientUnits="userSpaceOnUse">
+          <stop offset=".039" stopColor="#0091ff" />
+          <stop offset=".919" stopColor="#183dad" />
+        </radialGradient>
+
+        <radialGradient id="outlookRadial6" cx="0" cy="0" r="1" fx="0" fy="0" gradientTransform="matrix(0 168 -193.782 0 180 491.159)" gradientUnits="userSpaceOnUse">
+          <stop offset=".558" stopColor="#0fa5f7" stopOpacity="0" />
+          <stop offset="1" stopColor="#74c6ff" stopOpacity=".502" />
+        </radialGradient>
+      </defs>
+
+      <path fill="url(#outlookGradient1)" d="m463.984 140.145l-344.347 218.27l-29.614-46.72v-40.257a43.26 43.26 0 0 1 19.72-36.293L309.91 105.258c30.496-19.79 69.777-19.793 100.277-.008Zm0 0" />
+
+      <path fill="url(#outlookGradient2)" d="M407.102 103.34a91 91 0 0 1 3.082 1.914l156.214 101.332l-387.336 245.52l-59.437-93.77L403.895 177.8c26.925-17.102 28.105-55.57 3.207-74.461Zm0 0" />
+
+      <path fill="url(#outlookGradient3)" d="M407.102 103.34a91 91 0 0 1 3.082 1.914l156.214 101.332l-387.336 245.52l-59.437-93.77L403.895 177.8c26.925-17.102 28.105-55.57 3.207-74.461Zm0 0" />
+
+      <path fill="url(#outlookGradient4)" d="M333.602 498.988L179.066 452.11L507.63 243.836c27.672-17.54 27.601-57.938-.133-75.379l-1.48-.93l4.261 2.649l99.996 64.867a43.26 43.26 0 0 1 19.723 36.3v38.962Zm0 0" />
+
+      <path fill="url(#outlookGradient5)" d="M333.602 498.988L179.066 452.11L507.63 243.836c27.672-17.54 27.601-57.938-.133-75.379l-1.48-.93l4.261 2.649l99.996 64.867a43.26 43.26 0 0 1 19.723 36.3v38.962Zm0 0" />
+
+      <path fill="url(#outlookRadial1)" d="M410.188 105.25c-30.5-19.785-69.782-19.781-100.282.008L109.742 235.145a43.26 43.26 0 0 0-19.719 36.292v1.97a44.48 44.48 0 0 0 20.735 36.16l248.887 156.91L609.16 309.805a44.47 44.47 0 0 0 20.824-37.664v38.168l.008-38.965a43.28 43.28 0 0 0-19.722-36.301Zm0 0" />
+
+      <path fill="url(#outlookGradient6)" d="M315.77 630.05h220.449c51.777 0 93.75-41.972 93.75-93.75V272.14a44.48 44.48 0 0 1-20.82 37.665l-327.907 205.89a60.71 60.71 0 0 0-28.422 51.414c.004 34.762 28.184 62.942 62.95 62.942Zm0 0" />
+
+      <path fill="url(#outlookRadial2)" d="M315.77 630.05h220.449c51.777 0 93.75-41.972 93.75-93.75V272.14a44.48 44.48 0 0 1-20.82 37.665l-327.907 205.89a60.71 60.71 0 0 0-28.422 51.414c.004 34.762 28.184 62.942 62.95 62.942Zm0 0" />
+
+      <path fill="url(#outlookRadial3)" d="M315.77 630.05h220.449c51.777 0 93.75-41.972 93.75-93.75V272.14a44.48 44.48 0 0 1-20.82 37.665l-327.907 205.89a60.71 60.71 0 0 0-28.422 51.414c.004 34.762 28.184 62.942 62.95 62.942Zm0 0" />
+
+      <path fill="url(#outlookRadial4)" d="M405.402 630.035H183.738c-51.777 0-93.75-41.972-93.75-93.75v-264.34a44.47 44.47 0 0 0 20.754 37.621l327.582 206.52a61.74 61.74 0 0 1 28.809 52.226c-.004 34.09-27.64 61.723-61.73 61.723Zm0 0" />
+
+      <path fill="url(#outlookGradient7)" d="M405.402 630.035H183.738c-51.777 0-93.75-41.972-93.75-93.75v-264.34a44.47 44.47 0 0 0 20.754 37.621l327.582 206.52a61.74 61.74 0 0 1 28.809 52.226c-.004 34.09-27.64 61.723-61.73 61.723Zm0 0" />
+
+      <path fill="url(#outlookRadial5)" d="M108.75 345h142.5c26.926 0 48.75 21.824 48.75 48.75v142.5c0 26.926-21.824 48.75-48.75 48.75h-142.5C81.824 585 60 563.176 60 536.25v-142.5C60 366.824 81.824 345 108.75 345m0 0" />
+
+      <path fill="url(#outlookRadial6)" d="M108.75 345h142.5c26.926 0 48.75 21.824 48.75 48.75v142.5c0 26.926-21.824 48.75-48.75 48.75h-142.5C81.824 585 60 563.176 60 536.25v-142.5C60 366.824 81.824 345 108.75 345m0 0" />
+
+      <path fill="#fff" d="M179.387 534c-19.848 0-36.137-6.21-48.875-18.625q-19.11-18.622-19.11-48.605c0-21.11 6.465-38.18 19.395-51.22Q150.195 396 181.594 396q29.67 0 48.297 18.715c12.484 12.476 18.726 28.93 18.726 49.351c0 20.985-6.469 37.899-19.398 50.75Q209.919 534 179.387 534m.574-26.352q16.225 0 26.117-11.082c6.594-7.386 9.89-17.664 9.89-30.824q-.002-20.577-9.6-32.031q-9.605-11.454-25.638-11.453q-16.517 0-26.597 11.824q-10.083 11.736-10.082 31.102q0 19.652 10.082 31.101q10.078 11.362 25.828 11.363m0 0" />
+
+      <path fill="#fff" d="M179.332 535.848q-29.655.001-48.691-19.13c-12.688-12.753-19.036-29.398-19.036-49.929q0-32.525 19.325-52.61q19.324-20.09 50.601-20.09q29.555.002 48.114 19.227q18.654 19.23 18.652 50.7c0 21.55-6.442 38.93-19.32 52.129q-19.23 19.703-49.645 19.703m.57-27.067c10.778 0 19.453-3.797 26.02-11.383q9.853-11.384 9.851-31.664q0-21.138-9.562-32.902q-9.567-11.766-25.54-11.766q-16.457-.002-26.5 12.149c-6.694 8.031-10.042 18.683-10.042 31.945q0 20.185 10.043 31.95q10.043 11.67 25.73 11.671m0 0" />
+    </svg>
+  );
+};
+
+export const IconlyIcloudMail = ({ size = 24, color = "#7e2828" }) => {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 512 512"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path d="M0 0h512v512H0z" fill="none" />
+
+      <defs>
+        <linearGradient
+          id="icloudMailGradient"
+          x1="8151.554"
+          x2="2841.913"
+          y1="-5021.914"
+          y2="-4948.677"
+          gradientTransform="matrix(.09676 0 0 -.09676 -274.31 -225.56)"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0" stopColor="#3e82f4" />
+          <stop offset="1" stopColor="#93dcf7" />
+        </linearGradient>
+      </defs>
+
+      <path
+        fill="url(#icloudMailGradient)"
+        d="M293.6 91.5c-50.2.1-96.4 27.3-120.9 71.1c-10.4-5-21.7-7.7-33.3-7.7c-37.3.1-69 27.2-75 64C25.4 235.2 0 273.4 0 315.7c.1 57.9 47 104.8 105 104.8c4.4 0 8.8-.4 13.2-.9h291.7c1.5.1 3.1.2 4.6.2s2.9-.1 4.4-.2h7v-.6c49.2-5.8 86.2-47.7 86.2-97.4v-.2c-.1-47.1-33.5-87.4-79.5-96.2c-2.9-74.6-64.3-133.8-139-133.7"
+      />
+    </svg>
+  );
+};
+
+export const IconlyDirectSend = ({ size = 24, color = "#7e2828" }) => {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path d="M0 0h24v24H0z" fill="none" />
+      <g
+        fill="none"
+        stroke={color}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="1.5"
+      >
+        <path d="M12 9V2l-2 2m2-2l2 2M1.98 13h4.41c.38 0 .72.21.89.55l1.17 2.34A2 2 0 0 0 10.24 17h3.53a2 2 0 0 0 1.79-1.11l1.17-2.34a1 1 0 0 1 .89-.55h4.36" />
+        <path d="M7 5.13c-3.54.52-5 2.6-5 6.87v3c0 5 2 7 7 7h6c5 0 7-2 7-7v-3c0-4.27-1.46-6.35-5-6.87" />
+      </g>
+    </svg>
+  );
+};
+
+export const IconlyDraft = ({ size = 24, color = "#7e2828" }) => {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path d="M0 0h24v24H0z" fill="none" />
+      <g
+        fill="none"
+        stroke={color}
+        strokeWidth="1.5"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          d="M19.75 11v-1c0-3.771 0-5.657-1.171-6.828S15.52 2 11.75 2h-1C6.98 2 5.093 2 3.922 3.172S2.75 6.229 2.75 10v4c0 3.771 0 5.657 1.172 6.828S6.979 22 10.75 22"
+        />
+        <path
+          strokeLinecap="round"
+          d="M7.25 7h8m-8 5h8"
+        />
+        <path
+          strokeLinejoin="round"
+          d="M13.25 20.827V22h1.174c.409 0 .614 0 .798-.076s.329-.221.618-.51l4.824-4.825c.273-.273.41-.41.482-.556c.139-.28.139-.61 0-.89c-.073-.147-.21-.283-.482-.556c-.274-.273-.41-.41-.557-.483a1 1 0 0 0-.89 0c-.147.073-.284.21-.556.483l-4.824 4.824c-.29.289-.434.434-.51.618s-.077.388-.077.798Z"
+        />
+      </g>
+    </svg>
+  );
+};
+
+export const IconlyReply = ({ size = 24, color = "#7e2828" }) => {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path d="M0 0h24v24H0z" fill="none" />
+      <g
+        fill="none"
+        stroke={color}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="1.5"
+      >
+        <path d="M6.75 11.4h9.5c3.3 0 5.97 2.68 5.97 5.98" />
+        <path d="M10.24 6.62L8.28 8.57c-1.33 1.34-2 2-2 2.83s.67 1.5 2 2.83l1.96 1.97M5.27 6.54L3.35 8.8c-1.06 1.24-1.59 1.86-1.59 2.6c0 .73.53 1.35 1.58 2.59l1.93 2.27" />
+      </g>
+    </svg>
+  );
+};

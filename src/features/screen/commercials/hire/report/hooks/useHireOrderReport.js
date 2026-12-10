@@ -3,19 +3,15 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useHeaderTitle } from '@/shared/context/TitleContext';
 import useSigningFlow from '@/features/core/messaging/signature/hooks/useSigningFlow';
 import useDocumentPdfStatus from '@/features/core/sync/pdf/hooks/useDocumentPdfStatus';
+import useDocumentMailFlow from '@/features/core/document/email/hooks/useDocumentMailFlow';
+import { sendHireOrderToSupplier } from '../../list/api/hire.order.list.email.api';
+import { HIRE_ORDER_MAILBOX_SOURCE_KEY } from '../../list/constants/hire.order.list.constant';
 import {
   getHireOrderByRef,
-  sendHireOrderEmail,
   uploadHireOrder,
   downloadHireOrderPdf,
 } from '../api/hire.order.report.api';
-import {
-  buildPdf,
-  extractFirstName,
-  getFileName,
-  parseValidEmails,
-  parseEmailInput,
-} from '../helper/hire.order.report.helper';
+import { getFileName } from '../helper/hire.order.report.helper';
 import { buildOriginalHireOrderDocument, buildAmendedHireOrderDocument } from '../helper/hire.order.report.document.helper';
 import { buildReportParts, parsePartTokens } from '../helper/hire.order.report.parts.helper';
 import {
@@ -42,16 +38,20 @@ export const useHireOrderReport = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [imagesLoaded, setImagesLoaded] = useState(false);
-  const [signResult, setSignResult] = useState(null);
   const [vendorMail, setVendorMail] = useState(null);
-  const [showEmailModal, setShowEmailModal] = useState(false);
-  const [emailFormValues, setEmailFormValues] = useState({ emails: [''] });
-  const [isSendingEmail, setIsSendingEmail] = useState(false);
   const [showUploadSuccessModal, setShowUploadSuccessModal] = useState(false);
   const [showLoadingModal, setShowLoadingModal] = useState(false);
   const [loadingMessage, setLoadingMessage] = useState('');
   const [isSentForApproval, setIsSentForApproval] = useState(false);
   const [isEmailedToSupplier, setIsEmailedToSupplier] = useState(false);
+
+  const emailFlow = useDocumentMailFlow({
+    sourceKey: HIRE_ORDER_MAILBOX_SOURCE_KEY,
+    resolveDocumentId: (hireOrder) => hireOrder.hireOrderRef,
+    resolveSavedEmails: (hireOrder) => hireOrder.vendorMail || [],
+    sendEmail: ({ documentRecord, emails }) => sendHireOrderToSupplier({ hireOrder: documentRecord, emails }),
+    onSent: () => setIsEmailedToSupplier(true),
+  });
 
   useEffect(() => {
     setHeaderTitle('Hire Order Document');
@@ -209,8 +209,11 @@ export const useHireOrderReport = () => {
   };
 
   const handleSendToSupplierClick = () => {
-    if (vendorMail?.length) setEmailFormValues({ emails: vendorMail });
-    setShowEmailModal(true);
+    emailFlow.openMailFlow({
+      hireOrderRef: documentId,
+      vendorMail: vendorMail || [],
+      company: { vendor: hireOrderData.vendor, attention: hireOrderData.attention },
+    });
   };
 
   const handleEditClick = () => {
@@ -219,58 +222,6 @@ export const useHireOrderReport = () => {
       ? `/order/hire/form/amendment/edit/${encodedRef}`
       : `/order/hire/form/edit/${encodedRef}`
     );
-  };
-
-  const handleCloseEmailModal = () => {
-    setShowEmailModal(false);
-    setEmailFormValues({ emails: [''] });
-  };
-
-  const handleSendEmail = async (extraFiles = []) => {
-    const validEmails = parseValidEmails(emailFormValues.emails);
-    if (!validEmails.length) { alert('Please enter at least one valid email'); return; }
-
-    setIsSendingEmail(true);
-
-    try {
-      await new Promise((resolve) => setTimeout(resolve, 200));
-      const pdf = await buildPdf();
-      const pdfBlob = pdf.output('blob');
-
-      const formDataToSend = new FormData();
-      formDataToSend.append('pdf', pdfBlob, `${getFileName(hireOrderData)}.pdf`);
-      formDataToSend.append('emails', JSON.stringify(validEmails));
-      formDataToSend.append('recipientName', extractFirstName(hireOrderData.attention));
-      formDataToSend.append('vendorName', extractFirstName(hireOrderData.vendor));
-      formDataToSend.append('hireOrderRef', documentId);
-
-      extraFiles.forEach((file) => formDataToSend.append('attachments', file));
-
-      const response = await sendHireOrderEmail(formDataToSend);
-
-      if (response.ok) {
-        setShowEmailModal(false);
-        setEmailFormValues({ emails: [''] });
-        setSignResult('email_sent');
-        setIsEmailedToSupplier(true);
-      } else {
-        alert('Failed to send email. Please try again.');
-      }
-    } catch (err) {
-      console.error('[HireOrderReport] handleSendEmail error:', err);
-      alert('Error sending email.');
-    } finally {
-      setIsSendingEmail(false);
-    }
-  };
-
-  const handleEmailModalSubmit = () => {
-    if (!parseValidEmails(emailFormValues.emails).length) { alert('Please enter at least one valid email'); return; }
-    handleSendEmail([]);
-  };
-
-  const handleEmailFormChange = (field, value) => {
-    setEmailFormValues({ emails: parseEmailInput(value) });
   };
 
   return {
@@ -293,13 +244,10 @@ export const useHireOrderReport = () => {
     openActivationModal: signing.openActivationModal,
     requestFamilyAccess: signing.requestFamilyAccess,
     handleSignButtonClick: signing.handleSignButtonClick,
-    showEmailModal,
-    emailFormDisplayValues: { emails: emailFormValues.emails.join(', ') },
-    isSendingEmail,
+    emailFlow,
     showUploadSuccessModal,
     showLoadingModal,
     loadingMessage,
-    isEmailSentModalOpen: signResult === 'email_sent',
     isSentForApproval,
     isEmailedToSupplier,
     fetchHireOrder,
@@ -308,11 +256,7 @@ export const useHireOrderReport = () => {
     handleDownloadClick,
     handleSendToSupplierClick,
     handleEditClick,
-    handleCloseEmailModal,
-    handleEmailModalSubmit,
-    handleEmailFormChange,
     handleCloseUploadSuccessModal: () => setShowUploadSuccessModal(false),
-    handleClearSignResult: () => setSignResult(null),
   };
 };
 

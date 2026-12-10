@@ -135,12 +135,6 @@ export const buildPdf = async () => {
 export const buildOverrideMessage = (unsignedAboveRoles) =>
   `The following ${unsignedAboveRoles.length > 1 ? 'people have' : 'person has'} not yet signed this document:\n\n${unsignedAboveRoles.join(', ')}\n\nYou can wait for them to sign first, or override and sign now. If you override, they will be notified to sign.`;
 
-export const extractFirstName = (str) => (str ? str.split('-')[0].trim() : '');
-
 export const getFileName = (hireOrderData) => `HO-${hireOrderData.hireOrderRef}-${hireOrderData.vendor}`;
-
-export const parseValidEmails = (emails) => emails.filter((e) => e?.includes('@'));
-
-export const parseEmailInput = (value) => value.split(',').map((e) => e.trim()).filter(Boolean);
 
 export const getEffectiveColumns = (data) => (data.columns?.length ? data.columns : DEFAULT_COLUMNS);

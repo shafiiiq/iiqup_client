@@ -83,7 +83,3 @@ export const ROLE_LABELS = {
   MANAGING_DIRECTOR: 'Managing Director',
   ACCOUNTS: 'Accounts Dept',
 };
-
-export const EMAIL_FORM_FIELDS = [
-  { name: 'emails', label: 'Recipient Emails (comma-separated)', type: 'text', placeholder: 'vendor@example.com, other@example.com', required: true },
-];

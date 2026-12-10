@@ -8,7 +8,8 @@ import Controls from '@/shared/components/widgets/controls/Controls';
 import SigningModals from '@/features/core/messaging/signature/components/SigningModals';
 import SignatureSlotContent from '@/features/core/messaging/signature/components/SignatureSlotContent';
 import useHireOrderReport from '../hooks/useHireOrderReport';
-import { SHARED_BTN, EMAIL_FORM_FIELDS, HIRE_ORDER_SIGNATURE_SLOT_ID } from '../constants/hire.order.report.constant';
+import { SHARED_BTN, HIRE_ORDER_SIGNATURE_SLOT_ID } from '../constants/hire.order.report.constant';
+import DocumentMailFlowModals from '@/features/core/document/email/components/DocumentMailFlowModals';
 import { formatCurrency, signatoryRole, getEffectiveColumns, isTermHeading, getTermText } from '../helper/hire.order.report.helper';
 import { richHtml } from '@/shared/components/widgets/input/richText';
 import QuotationHeaderLabel from '@/features/screen/commercials/quotation/shared/components/QuotationHeaderLabel';
@@ -358,19 +359,12 @@ function HireOrderReport() {
 
       <SigningModals flow={h.signing} documentLabel="Hire Order" />
 
-      <Modal
-        isOpen={h.showEmailModal}
-        onClose={h.handleCloseEmailModal}
-        type="form"
+      <DocumentMailFlowModals
+        flow={h.emailFlow}
         title="Send to Supplier"
         message="Enter recipient email addresses. Add more than one if needed."
-        buttonText={h.isSendingEmail ? 'Sending...' : 'Send'}
-        onButtonClick={h.handleEmailModalSubmit}
-        secondaryButtonText="Cancel"
-        onSecondaryClick={h.handleCloseEmailModal}
-        formFields={EMAIL_FORM_FIELDS}
-        formValues={h.emailFormDisplayValues}
-        onFormChange={h.handleEmailFormChange}
+        fieldLabel="Recipient Emails (comma-separated)"
+        fieldPlaceholder="vendor@example.com, other@example.com"
       />
 
       <Modal
@@ -395,17 +389,6 @@ function HireOrderReport() {
         preventClose
       />
 
-      <Modal
-        isOpen={h.isEmailSentModalOpen}
-        onClose={h.handleClearSignResult}
-        type="success"
-        title="Hire Order Sent Successfully"
-        message="Hire order sent successfully to supplier."
-        buttonText="OK"
-        onButtonClick={h.handleClearSignResult}
-        autoClose
-        autoCloseDelay={3000}
-      />
     </div>
   );
 }
