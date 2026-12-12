@@ -49,7 +49,7 @@ export const SIGNATURE_LEGEND_GROUPS = [
             { color: '#f52a2a', label: 'Nobody signed yet' },
             { color: '#3cbe15', label: 'All 5 signed — complete' },
             { color: '#d5e21f', label: 'Your signature is needed' },
-            { color: '#0ea5e9', label: 'Prepared By Workshop Manager only' },
+            { color: '#0ea5e9', label: 'Requested By Workshop Manager only' },
         ],
     },
     {

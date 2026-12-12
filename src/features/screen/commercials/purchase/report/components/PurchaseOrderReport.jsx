@@ -104,7 +104,7 @@ function SignaturesTable({ data, signatureSlots, onSign, isSigning }) {
 
         <tr>
           <td className="purchase order report role label purchase order report border-right purchase order report border-bottom border-left purchase order report border-top purchase order report text-center">
-            Prepared By Workshop Manager
+            Requested By Workshop Manager
           </td>
           <td className="purchase order report role label purchase order report border-right purchase order report border-bottom purchase order report border-top purchase order report text-center">
             Operations Manager

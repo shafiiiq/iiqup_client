@@ -45,7 +45,7 @@ function SignaturesBlock({ getSignatoryName, toggleCeoMode, ceoMode }) {
                         <td className="features screens order purchase form sign-table-l">Subcontractor OR<br />Service Provider</td>
                     </tr>
                     <tr>
-                        <td className="features screens order purchase form sign-table-l">Prepared By Workshop Manager</td>
+                        <td className="features screens order purchase form sign-table-l">Requested By Workshop Manager</td>
                         <td className="features screens order purchase form sign-table-l">Accounts Dept:</td>
                         <td className="features screens order purchase form sign-table-l">Purchase Manager</td>
                         <td className="features screens order purchase form sign-table-l">Operations Manager</td>
