@@ -285,6 +285,7 @@ export const useDocument = ({ sourceType, sourceId } = {}) => {
     }
     const uploadableItems = items.filter((item) => isUploadableFile(item.file));
     if (uploadableItems.length === 0 && emptyDirectories.length === 0) {
+      setShowProgressModal(false);
       showToast('Empty files cannot be uploaded', 'error');
       return;
     }
@@ -364,6 +365,23 @@ export const useDocument = ({ sourceType, sourceId } = {}) => {
       );
     } else {
       showToast(`${completedSessionIds.length} document(s) uploaded`, 'success');
+    }
+  };
+
+  const collectItemsWithReadingModal = async (dataTransfer) => {
+    setProgressTitle('Reading');
+    setUploadLabel('Reading files...');
+    setUploadProgress(0);
+    setShowProgressModal(true);
+    try {
+      const collectedItems = await collectDroppedItems(dataTransfer);
+      if (collectedItems.files.length === 0 && collectedItems.directories.length === 0) {
+        setShowProgressModal(false);
+      }
+      return collectedItems;
+    } catch (error) {
+      setShowProgressModal(false);
+      throw error;
     }
   };
 
@@ -493,7 +511,11 @@ export const useDocument = ({ sourceType, sourceId } = {}) => {
         showToast('Open a data source first to upload files', 'info');
         return;
       }
-      collectDroppedItems(event.dataTransfer)
+      if (isUploadingRef.current) {
+        showToast('An operation is already in progress', 'info');
+        return;
+      }
+      collectItemsWithReadingModal(event.dataTransfer)
         .then(({ files, directories }) => {
           if (files.length > 0 || directories.length > 0) latestRef.current.uploadFiles(files, directories);
         })
@@ -508,8 +530,14 @@ export const useDocument = ({ sourceType, sourceId } = {}) => {
       if ((event.clipboardData?.files?.length || 0) > 0) {
         event.preventDefault();
         setClipboard(null);
-        collectDroppedItems(event.clipboardData)
-          .then(({ files, directories }) => current.uploadFiles(files, directories))
+        if (isUploadingRef.current) {
+          showToast('An operation is already in progress', 'info');
+          return;
+        }
+        collectItemsWithReadingModal(event.clipboardData)
+          .then(({ files, directories }) => {
+            if (files.length > 0 || directories.length > 0) current.uploadFiles(files, directories);
+          })
           .catch(() => showToast('Could not read the pasted items', 'error'));
         return;
       }
